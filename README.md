@@ -14,6 +14,7 @@ Năm game ôn IELTS chạy trên trình duyệt, dùng chung một ngân hàng c
 - `app.js`: trang chủ, hộp thiết lập, phần câu hỏi của trung tâm
 - `core.js`: khung chung (hỏi đáp, âm thanh, điểm, kết quả)
 - `sprites.js`: nhân vật và con vật
+- `img/`: ảnh khách mua hàng trong Ca thu ngân
 - `questions.js`: ngân hàng câu hỏi
 
 ## Chạy trên máy

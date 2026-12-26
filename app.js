@@ -36,4 +36,5 @@ $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(ban
 $('#ft').innerHTML = options(TO); $('#fl').innerHTML = options(LO); $('#ft').onchange = $('#fl').onchange = () => list();
 function list() { const t = $('#ft').value, l = +$('#fl').value, a = bank(), r = a.filter(q => (!t || q.t === t) && (!l || q.l === l)); $('#cnt').textContent = `${r.length} câu trong ngân hàng`; $('#list').innerHTML = r.map(q => `<article><small>${TOPIC[q.t]} · ${LEVEL[q.l]}</small><p>${esc(q.q)}</p><p><em>${esc(q.a[0])}</em></p></article>`).join('') || '<p>Chưa có câu nào ở mục này.</p>'; }
 list(); tiles(); document.fonts?.ready.then(() => { if (!S) document.querySelectorAll('.tile').forEach(b => poster(b.firstChild, GAMES[b.dataset.i])); });
+addEventListener('sprite', () => { if (S) return; const t = document.querySelector('.tile'); if (t) poster(t.firstChild, GAMES[0]); });
 addEventListener('resize', () => { if (!S) document.querySelectorAll('.tile').forEach(b => poster(b.firstChild, GAMES[b.dataset.i])); });

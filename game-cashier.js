@@ -12,7 +12,7 @@
     ['Ngũ cốc', 72, c => { box(c, -34, -98, 68, 98, 3, '#7b3fa0'); box(c, 22, -98, 12, 98, 2, '#5d2c7d'); oval(c, -4, -36, 24, 14, '#fff'); [-14,-2,8].forEach((x, i) => arc(c, x, -40 + i % 2 * 4, 5, 0, 7, '#f2b134', 4)); box(c, -26, -86, 42, 16, 8, '#ffd53f'); }],
     ['Dưa hấu', 55, c => { shape(c, 'M-52-52A52 52 0 0 0 52-52Z', '#2d7b3d'); shape(c, 'M-45-52A45 45 0 0 0 45-52Z', '#f3f0c9'); shape(c, 'M-40-52A40 40 0 0 0 40-52Z', '#ee4552'); [[-18,-40],[0,-30],[18,-40],[-6,-44]].forEach(p => oval(c, p[0], p[1], 2.5, 4, '#3a1518')); }]
   ];
-  const PEOPLE = ['lan', 'hung', 'ong', 'mai', 'nam', 'ba'];
+  const PEOPLE = [0, 1, 2, 3, 4, 5]; // thứ tự khách trong Art.guest
   function shop(c, t) {
     c.fillStyle = grad(c, 0, 340, '#ffe9bd', '#f9cf8a'); c.fillRect(0, 0, 960, 360);
     const col = ['#e4572e','#2a7f9e','#f2b134','#6a994e','#8e4a9e','#fff6e2'];
@@ -20,12 +20,14 @@
     box(c, 360, 0, 6, 34, 0, '#5b3a1c'); box(c, 594, 0, 6, 34, 0, '#5b3a1c'); box(c, 330, 26, 300, 44, 8, '#c8321f'); text(c, 'Quầy số 9', 480, 49, 24, '#fff', 'center', 800);
   }
   function draw(c, s) {
-    shop(c, s.t); if (s.person) Art.person(c, s.person, s.px, s.flash > 0 ? Math.max(.95, s.mood) : s.mood, s.t, { wow: s.err > .55 ? 1 : 0, nod: s.flash > 0 ? s.flash : 0, turn: s.px > 520 ? -7 : 0 });
+    shop(c, s.t); if (s.person !== null) Art.guest(c, s.person, s.px, s.mood, s.t, { wow: s.err > .55, nod: s.flash, walk: Math.abs(s.px - 480) > 1 });
     box(c, 0, 322, 960, 218, 0, '#d9a066'); box(c, 0, 322, 960, 14, 0, '#f3c48b'); box(c, 0, 344, 640, 100, 0, '#3a3f49'); box(c, 0, 344, 640, 8, 0, '#262a32');
     for (let x = -60 + s.belt % 60; x < 640; x += 60) box(c, Math.max(0, x), 352, 4, 92, 0, '#4b515d'); box(c, 0, 444, 640, 12, 0, '#a8b0ba');
     box(c, 402, 356, 156, 80, 10, '#a8b0ba'); box(c, 412, 364, 136, 64, 6, '#17262d'); box(c, 412, 392 + Math.sin(s.t * 5) * 14, 136, 3, 0, s.flash > 0 ? '#5dff9b' : '#ff4a3d');
     s.items.forEach(it => { if (it.x < -80 || it.x > 900) return; c.save(); c.translate(it.x, it.y); oval(c, 6, 0, 46, 9, 'rgba(0,0,0,.28)'); c.scale(it.s, it.s); ITEMS[it.k][2](c); c.restore(); });
     poly(c, [[660,344],[792,344],[780,470],[672,470]], '#c58a4a'); poly(c, [[660,344],[792,344],[786,356],[666,356]], '#8c5a27'); arc(c, 726, 344, 26, 3.14, 6.28, '#8c5a27', 6); text(c, 'IELTS Mart', 726, 412, 16, '#6d421a');
+    // màn hình nhân viên bên trái
+    box(c, 102, 292, 24, 54, 0, '#2b2f38'); box(c, 14, 96, 200, 206, 14, '#2b2f38'); c.save(); c.beginPath(); c.roundRect(24, 106, 180, 186, 6); c.clip(); c.fillStyle = grad(c, 106, 292, s.err > 0 ? '#ffd2c2' : s.flash > 0 ? '#fff0a8' : '#d3efe6', s.err > 0 ? '#f0917a' : s.flash > 0 ? '#ffc94a' : '#8fcdbd'); c.fillRect(24, 106, 180, 186); c.translate(108, 192); Art.otter(c, { t: s.t, happy: s.flash, err: s.err, streak: s.streak }); c.restore();
     box(c, 858, 300, 24, 70, 0, '#2b2f38'); box(c, 760, 96, 190, 216, 14, '#2b2f38'); box(c, 770, 106, 170, 196, 6, '#dff5e6');
     text(c, s.flash > 0 ? 'Đã quét' : s.err > 0 ? 'Lỗi mã' : 'Hoá đơn', 782, 126, 17, s.err > 0 ? '#c8321f' : '#1f6f5c', 'left', 800);
     s.bill.slice(-5).forEach((b, i) => { text(c, b[0], 782, 154 + i * 22, 14, '#26323a', 'left', 500); text(c, b[1] + 'k', 928, 154 + i * 22, 14, '#26323a', 'right'); });
@@ -39,15 +41,15 @@
     rules: ['Mỗi món trên băng chuyền là một câu hỏi. Đúng thì máy quét kêu "bíp" và món hàng vào hoá đơn.', 'Trả lời sai làm khách mất kiên nhẫn và món đó phải quét lại bằng câu khác.', 'Khách hết kiên nhẫn sẽ bỏ đi, hoá đơn đó không được tính. Đúng liên tiếp được thưởng tiền tip.'],
     keys: 'Phím 1–4 chọn đáp án, Enter để tiếp tục.',
     modes: [['4', 'Ca ngắn, 4 khách'], ['6', 'Ca dài, 6 khách']],
-    poster(c) { const s = fresh(); Object.assign(s, { t: 1, person: PEOPLE[0], beam: 1, reach: 1, total: 105, bill: [['Sữa tươi', 32], ['Táo', 45], ['Nước cam', 28]] }); s.items = [[480, 9], [335, 2], [205, 0], [70, 8]].map(([x, k]) => ({ x, y: 424, k, s: .95 })); draw(c, s); },
+    poster(c) { const s = fresh(); Object.assign(s, { t: 1.7, person: 5, beam: 1, reach: 1, total: 105, bill: [['Sữa tươi', 32], ['Táo', 45], ['Nước cam', 28]] }); s.items = [[480, 9], [335, 2], [205, 0], [70, 8]].map(([x, k]) => ({ x, y: 424, k, s: .95 })); draw(c, s); },
     async start(g) {
       const s = fresh(), N = +g.opt.mode; let served = 0, revenue = 0, tips = 0, waiting = false; const drain = 1 / 75;
       const tween = (d, f) => new Promise(r => { let k = 0; anim.push(dt => { k = Math.min(1, k + dt / d); f(k * k * (3 - 2 * k)); if (k === 1) { r(); return true; } }); }), anim = [];
       g.loop((dt, c) => {
-        s.t += dt; s.flash -= dt; s.err -= dt; for (let i = anim.length - 1; i >= 0; i--) if (anim[i](dt)) anim.splice(i, 1);
+        s.t += dt; s.streak = g.streak; s.flash -= dt; s.err -= dt; for (let i = anim.length - 1; i >= 0; i--) if (anim[i](dt)) anim.splice(i, 1);
         if (waiting && !g.frozen) { s.mood = Math.max(0, s.mood - dt * drain); if (s.mood <= 0 && g.cur && !g.cur.done) g.answer(-1); }
         draw(c, s);
-        if (s.person) { box(c, 390, 82, 180, 16, 8, '#fff'); box(c, 393, 85, 174 * s.mood, 10, 5, s.mood > .65 ? '#2c8a4b' : s.mood > .35 ? '#e89a16' : '#c8321f'); }
+        if (s.person !== null) { box(c, 390, 82, 180, 16, 8, '#fff'); box(c, 393, 85, 174 * s.mood, 10, 5, s.mood > .65 ? '#2c8a4b' : s.mood > .35 ? '#e89a16' : '#c8321f'); }
         g.hud([['Khách', Math.min(N, served + 1) + '/' + N], ['Doanh thu', revenue + 'k'], ['Tip', tips + 'k'], ['Liên tiếp', g.streak]]);
       });
       const people = shuffle(PEOPLE);

@@ -14,12 +14,6 @@ const Art = (() => {
   // ---------- NGƯỜI ----------
   const SK = { sang: ['#ffe3cb', '#f3c3a0', '#c98760'], vua: ['#f7cfa8', '#dfa577', '#a86a43'], ngam: ['#e2ac7e', '#bd7f52', '#7f4c2c'] };
   const LOOK = {
-    lan:  { sk: 'sang', hair: ['#5a4238', '#241815', '#0e0908'], st: 'dai', fem: 1, top: ['#4f9fbd', '#246f8d', '#12475d'], wear: 'cardigan' },
-    hung: { sk: 'ngam', hair: ['#4a3a32', '#1d1613', '#0b0807'], st: 'ngan', stub: 1, top: ['#e98a55', '#c4552a', '#7d2f14'], wear: 'polo' },
-    ong:  { sk: 'vua', hair: ['#ffffff', '#c9ccd0', '#8d9298'], st: 'hoi', old: 1, glass: 1, ria: 1, top: ['#9a8b6b', '#6f6248', '#443b2a'], wear: 'gile' },
-    mai:  { sk: 'sang', hair: ['#a46a43', '#5c3420', '#2e180e'], st: 'mai', fem: 1, top: ['#f7cf5e', '#dfa22a', '#9a6a12'], wear: 'hoodie' },
-    nam:  { sk: 'vua', hair: ['#5b4334', '#2b1c15', '#120b08'], st: 'xoan', glass: 1, top: ['#7fae72', '#4b7d44', '#294c26'], wear: 'polo' },
-    ba:   { sk: 'sang', hair: ['#ffffff', '#d5d3d6', '#98959c'], st: 'bui', fem: 1, old: 1, top: ['#c98ab4', '#964a80', '#5a2549'], wear: 'hoa' },
     chien:{ sk: 'ngam', hair: ['#a65a2c', '#6b3214', '#3a1808'], st: 'mu', rau: 1 }, nu: { sk: 'sang', hair: ['#f0c46b', '#b9832f', '#6e4a14'], st: 'mu', fem: 1 },
     thi:  { sk: 'vua', hair: ['#5a4238', '#241815', '#0e0908'], st: 'ngan' }
   };
@@ -31,11 +25,6 @@ const Art = (() => {
     inside(c, d, () => { const gx = gaze[0] * side, gy = gaze[1] - .6; oval(c, gx, gy, 6.6, 6.8, '#1b0f0a'); c.beginPath(); c.arc(gx, gy, 5.8, 0, 7); c.fillStyle = rad(c, gx, gy + 2.5, .5, gx, gy, 5.9, col); c.fill(); oval(c, gx, gy, 2.7, 2.7, '#050303'); oval(c, gx + 1.9 * side, gy - 2.1, 1.6, 1.6, '#fff'); oval(c, gx - 1.8 * side, gy + 2, .8, .8, 'rgba(255,255,255,.7)'); box(c, -14, -10, 28, 5, 0, 'rgba(40,15,5,.22)'); });
     curve(c, `M${-w} 1.5Q-3 ${-h} ${w - 1} -1.5`, '#241410', fem ? 2.7 : 2); if (fem) { curve(c, `M${w - 2} -1.8L${w + 3.5} -5.5`, '#241410', 1.8); curve(c, `M${w - 5} ${-h * .5}L${w - 1} ${-h * .5 - 4}`, '#241410', 1.2); }
     curve(c, `M${-w + 2} ${-h * .2 - 4}Q-1 ${-h * .4 - 7} ${w - 1} -6`, 'rgba(90,40,20,.4)', 1.2); curve(c, `M${-w + 2} 3.5Q2 ${h * .35 + 3} ${w - 2} .6`, 'rgba(110,55,35,.35)', 1); c.restore();
-  }
-  function backHair(c, L, t) { const h = L.hair;
-    if (L.st === 'dai') { const p = P2(`M-50-22C-62 20-60 70-66 ${108 + S(t * 1.6) * 2}C-40 122-24 112-22 92L22 92C24 112 42 122 66 ${108 + S(t * 1.6 + 1) * 2}C60 70 62 20 50-22C46-88-46-88-50-22Z`); strands(c, p, h, 0, -84, 66, 200, 34); }
-    if (L.st === 'mai') { const w = S(t * 2.1) * 4; strands(c, P2(`M26-62C74-84 ${86 + w}-20 ${76 + w} 44C${70 + w} 66 ${56 + w} 58 58 40C60 6 52-24 28-38Z`), h, 40, -64, 40, 120, 18); oval(c, 35, -56, 8, 11, '#d8432b', .6); }
-    if (L.st === 'bui') { ball(c, 0, -84, 27, 22, h); for (let i = 0; i < 7; i++) curve(c, `M${-22 + i * 7}-84Q${-14 + i * 4}-104 ${i * 5 - 8}-98`, h[2], 1); }
   }
   // Đầu người. m: tâm trạng 0..1, o: {t, seed, turn, wow, look}
   function head(c, L, m, o) {
@@ -74,22 +63,26 @@ const Art = (() => {
     if (L.st === 'xoan') { strands(c, P2('M-49 0C-58-58-34-86 0-86C36-86 58-58 49 0C46-24 40-40 24-48Q0-56-24-48C-40-40-46-24-49 0Z'), h, 0, -84, 60, 90, 20); for (let i = 0; i < 48; i++) { const q = [0, .12, .32][i >> 4], a = 3.1 + q + (i % 16) / 15 * (3.22 - q * 2), r = [66, 57, 48][i >> 4] + S(i * 7) * 3, x = C(a) * r * .92, y = -16 + S(a) * r; ball(c, x, y, 13, 12, h); arc(c, x, y, 6.5, i, i + 3.6, h[0], 1.6); } }
     if (L.st === 'bui') strands(c, P2('M-48 0C-56-50-36-84 0-84C36-84 56-50 48 0C46-22 40-42 0-50C-40-42-46-22-48 0Z'), h, 0, -84, 60, 90, 36);
   }
-  function person(c, key, x, m, t, o = {}) {
-    const L = LOOK[key], sk = SK[L.sk], tp = L.top, br = S(t * 1.9) * 1.4, sd = key.length * 2 + key.charCodeAt(0); c.save(); c.translate(x, 200);
-    const body = () => {
-      const w = L.fem ? 96 : 112, d = P2(`M${-w} 176C${-w - 2} ${118 - br}-76 ${96 - br}-30 ${84 - br}L30 ${84 - br}C76 ${96 - br} ${w + 2} ${118 - br} ${w} 176Z`);
-      c.fillStyle = lin(c, -w, 60, w, 176, tp); c.fill(d); inside(c, d, () => { ['M-72 118Q-60 146-66 180', 'M70 116Q58 148 66 180', 'M-28 100Q-34 140-22 180', 'M34 104Q44 140 30 180'].forEach((f, i) => { curve(c, f, 'rgba(0,0,0,.2)', 7); curve(c, f.replace('M', 'M'), 'rgba(255,255,255,.05)', 2); }); c.fillStyle = rad(c, 6, 78, 8, 6, 80, 54, ['rgba(20,5,0,.5)', 'rgba(20,5,0,0)']); c.fillRect(-70, 60, 150, 90);
-        if (L.wear === 'cardigan') { poly(c, [[-26, 78], [26, 78], [15, 180], [-15, 180]], '#fbf6ee'); curve(c, 'M-27 80Q-22 130-16 180M27 80Q22 130 16 180', tp[2], 5); [112, 134].forEach(y => oval(c, -25, y, 3, 3, '#f4e3bd')); }
-        if (L.wear === 'gile') { poly(c, [[-34, 78], [34, 78], [2, 140]], '#f2f0ea'); curve(c, 'M-35 80L1 142L37 80', tp[2], 4); poly(c, [[-6, 92], [6, 92], [8, 124], [1, 136], [-7, 124]], '#8b2430'); poly(c, [[-7, 88], [7, 88], [4, 99], [-4, 99]], '#a83440'); }
-        if (L.wear === 'hoa') for (let i = 0; i < 26; i++) { const X = -90 + i * 71 % 183, Y = 96 + i * i * 7 % 62; [0, 1, 2, 3, 4].forEach(k => oval(c, X + C(k * 1.26) * 4, Y + S(k * 1.26) * 4, 2.8, 2.8, i % 2 ? '#ffe3ef' : '#f7c65c')); oval(c, X, Y, 2, 2, '#7c2d5f'); } });
-      if (L.wear === 'polo') { shape(c, `M-32 ${84 - br}L-16 74L0 100L-12 114Z`, tp[0]); shape(c, `M32 ${84 - br}L16 74L0 100L12 114Z`, tp[1]); curve(c, 'M0 102V126', tp[2], 2); oval(c, 0, 114, 2.4, 2.4, '#fff'); }
-      if (L.wear === 'hoodie') { curve(c, 'M-36 88Q0 128 36 88', tp[2], 15); curve(c, 'M-36 85Q0 122 36 85', tp[0], 9); curve(c, `M-11 106Q-13 122 ${-11 + S(t * 2)} 136M11 106Q13 122 ${11 + S(t * 2)} 134`, '#fffaf0', 3.4); }
-    };
-    const lean = m < .4 ? S(t * 5) * 1.6 : S(t * 1.1) * 1.6, nod = o.nod ? Math.abs(S(o.nod * 9)) * 7 : 0;
-    const hd = () => { c.save(); c.translate(0, br * -.6 + nod); c.rotate(lean * .014 + (o.wow ? -.05 : 0)); head(c, L, m, { t, seed: sd, turn: o.turn || 0, wow: o.wow }); c.restore(); };
-    const neck = () => { const d = P2('M-21 36L-23 78Q-12 104 0 106Q12 104 23 78L21 36Z'); c.fillStyle = lin(c, -20, 60, 24, 70, sk); c.fill(d); inside(c, d, () => { c.fillStyle = lin(c, 0, 46, 0, 84, ['rgba(80,30,10,.55)', 'rgba(80,30,10,0)']); c.fillRect(-30, 40, 60, 50); }); };
-    c.save(); c.translate(0, br * -.6 + nod); backHair(c, L, t); c.restore(); neckAndBody(); hd(); c.restore();
-    function neckAndBody() { if (L.wear === 'cardigan' || L.wear === 'gile') { body(); neck(); } else { neck(); body(); if (L.wear === 'hoa') for (let i = 0; i < 11; i++) ball(c, -20 + i * 4, 82 + S(i / 10 * 3.14) * 13, 3.4, 3.4, ['#fff', '#f3ece2', '#bfb3a5']); } }
+  // ---------- KHÁCH MUA HÀNG: ảnh trong img/, cao 500px, cắt tới thắt lưng ----------
+  // [tên file, rộng, mắt [x, y, rx, ry] để chớp, màu da che mắt]
+  const GUEST = [
+    ['anh-ria-den', 360, [], ''],
+    ['anh-toc-vang', 411, [[183, 96, 12, 13], [228, 96, 12, 13]], '#fcb28d'],
+    ['ban-ao-len', 250, [], ''],
+    ['ban-ao-khoac', 291, [[95, 187, 20, 21], [195, 187, 20, 21]], '#eacab6'],
+    ['ban-ao-xanh', 333, [[114, 231, 30, 28], [237, 231, 30, 28]], '#ebbf9c'],
+    ['ban-gile', 334, [[117, 189, 20, 25], [219, 189, 20, 25]], '#eebe9b']
+  ].map(([n, w, eyes, skin]) => { const im = new Image(); im.onload = () => window.dispatchEvent(new Event('sprite')); im.src = `img/${n}.webp`; return { im, w, eyes, skin }; });
+  function guest(c, i, x, m, t, o = {}) {
+    const g = GUEST[i]; if (!g.im.complete || !g.im.naturalWidth) return; const hp = o.nod > 0, k = .452;
+    const walk = o.walk ? Math.abs(S(x / 26)) * 7 : 0, hop = hp ? Math.abs(S(o.nod * 9)) * 8 : 0, br = S(t * 2 + i) * .008, sway = o.walk ? S(x / 26) * .035 : m < .35 ? S(t * 9) * .012 : S(t * 1.1 + i) * .016;
+    c.save(); c.translate(x + (o.wow ? S(t * 45) * 3 : 0), 344 - walk - hop); c.rotate(sway); c.scale(k * (1 - br), k * (1 + br + (o.wow ? .03 : 0))); c.translate(-g.w / 2, -500); c.imageSmoothingQuality = 'high'; c.drawImage(g.im, 0, 0);
+    const b = blink(t, i); if ((hp || b < .6) && !o.wow) g.eyes.forEach(([X, Y, rx, ry]) => { oval(c, X, Y, rx + 2, ry + 2, g.skin); curve(c, hp ? `M${X - rx * .8} ${Y + 5}Q${X} ${Y - ry * .9} ${X + rx * .8} ${Y + 5}` : `M${X - rx * .8} ${Y + 2}Q${X} ${Y + ry * .5} ${X + rx * .8} ${Y + 2}`, '#2b2422', Math.max(4, rx * .28)); });
+    c.restore(); const ex = x + g.w * k * .5, ey = 138;
+    if (hp) for (let q = 0; q < 3; q++) { const p = (t * .9 + q * .33) % 1, X = ex + q * 13 - 6 + S(p * 6 + q) * 4, Y = ey - p * 34, r = 6 * (1 - p * .4); c.globalAlpha = 1 - p; shape(c, `M${X} ${Y + r}C${X - r * 2} ${Y - r * .4} ${X - r * .8} ${Y - r * 1.5} ${X} ${Y - r * .5}C${X + r * .8} ${Y - r * 1.5} ${X + r * 2} ${Y - r * .4} ${X} ${Y + r}Z`, '#e8384f'); c.globalAlpha = 1; }
+    else if (o.wow) { c.save(); c.translate(ex + 14, ey - 4); oval(c, 0, 0, 16, 16, '#fff'); text(c, '!', 0, 1, 24, '#c8321f', 'center', 800); c.restore(); }
+    else if (m < .35) { const z = 1 + S(t * 8) * .1; c.save(); c.translate(ex + 10, ey); c.scale(z, z); [0, 1, 2, 3].forEach(q => { c.save(); c.rotate(q * 1.57); curve(c, 'M3-11Q3-3 11-3', '#d3271c', 4); c.restore(); }); c.restore(); }
+    else if (m < .65) { const p = t * .8 % 1; c.globalAlpha = 1 - p; shape(c, `M${ex + 4} ${ey + p * 20}q9 13 0 17q-9-4 0-17Z`, '#5bb8f0'); c.globalAlpha = 1; }
   }
   // ---------- BÀN TAY THU NGÂN ----------
   function sleeve(c, x0, y0, x1, y1) { const u = k => [x1 + (x0 - x1) * k, y1 + (y0 - y1) * k]; limb(c, [[x0, y0], u(.36)], 72, ['#4fa58d', '#2b7f6a', '#14493c']); limb(c, [u(.34), u(.27)], 76, ['#ffffff', '#f1ede4', '#b9b2a4']); limb(c, [u(.2), u(.04)], 46, SK.sang); }
@@ -212,5 +205,29 @@ const Art = (() => {
     const o = blink(t, 2); toy(c, -5, -18, o, '#0f5f9e', lk); toy(c, 6, -18, o, '#0f5f9e', lk); curve(c, 'M-10-26Q-6-29-2-27M3-27Q7-29 11-26', '#0b3a68', 1.8); shape(c, p.g ? 'M0-10Q4-8 9-10Q7-4 4-4Q1-4 0-10Z' : 'M1-10Q4-12 8-10Q9-4 4-4Q0-4 1-10Z', '#0a2f57'); oval(c, -8, -12, 2.6, 1.6, 'rgba(255,140,170,.55)'); limb(c, [[15, -12], [22, p.g ? -6 - ay : -25]], 5.5, W);
     if (run) for (let i = 0; i < 3; i++) { const k = (t * 1.6 + i * .33) % 1; c.globalAlpha = 1 - k; oval(c, -14 - k * 16, -5 - S(k * 3.14) * 11, 2 * (1 - k) + .5, 2.4 * (1 - k) + .5, '#8fdcff'); } c.globalAlpha = 1; c.restore();
   }
-  return { person, handOpen, handGun, bug, cabbage, cactus, butterfly, bird, warrior, stone, student, than, giot };
+  // ---------- NHÂN VIÊN THU NGÂN: rái cá Tí Nâu, gốc toạ độ ở giữa cằm ----------
+  // o: {t, happy 0..1, err 0..1, mood 0..1, streak}
+  function otter(c, o) {
+    const t = o.t, F = ['#c99a6b', '#8f5f38', '#50311b'], K = ['#fffaf0', '#f3dfc0', '#c9a77c'], AP = ['#35a38a', '#1f7f6c', '#0f4a3f'], hp = o.happy > 0, er = o.err > 0, br = S(t * 2.3), ty = S(t * 13) * (hp || er ? 0 : 1);
+    c.save(); c.translate(er ? S(t * 40) * 1.5 : 0, br * .8 - (hp ? Math.abs(S(t * 10)) * 5 : 0));
+    const b = P2('M-34 96C-46 58-36 18 0 14C36 18 46 58 34 96Z'); c.fillStyle = lin(c, -40, 10, 40, 90, F); c.fill(b); ball(c, 0, 42, 20, 26, K);
+    const a = P2('M-27 40Q0 50 27 40L33 98H-33Z'); c.fillStyle = lin(c, -30, 40, 34, 98, AP); c.fill(a); curve(c, 'M-26 41L-17 18M26 41L17 18', AP[1], 5); box(c, -20, 56, 22, 12, 3, '#fffaf0'); text(c, 'Tí Nâu', -9, 62.5, 6, '#0f4a3f');
+    c.save(); c.translate(0, -8); c.rotate(S(t * 1.2) * .04 + (hp ? S(t * 9) * .06 : 0)); const e = er ? 5 : 0;
+    [-1, 1].forEach(q => { ball(c, q * 35, -20 + e, 9, 9, F); ball(c, q * 35, -19 + e, 5, 5, ['#f0b79a', '#cf8468', '#8f5038']); });
+    const h = P2('M-41-4C-42-34-22-46 0-46C22-46 42-34 41-4C40 20 22 30 0 30C-22 30-40 20-41-4Z'); c.fillStyle = rad(c, -12, -26, 4, 0, -4, 52, F); c.fill(h); inside(c, h, () => { for (let i = 0; i < 40; i++) { const x = -40 + i * 31 % 80, y = -42 + i * 17 % 66; curve(c, `M${x} ${y}l${x * .06} 5`, i % 2 ? 'rgba(255,225,180,.25)' : 'rgba(50,25,8,.25)', 1); } });
+    ball(c, -12, 12, 17, 13, K); ball(c, 12, 12, 17, 13, K); ball(c, 0, 21, 13, 9, K);
+    [-1, 1].forEach(q => { c.save(); c.translate(q * 18, -9); if (hp) curve(c, 'M-6 2Q0-7 6 2', '#2a160b', 3.2); else { c.scale(1, blink(t, 3)); ball(c, 0, 0, er ? 7.5 : 6, er ? 8.5 : 7, ['#6b4630', '#1d0f08', '#060302']); oval(c, -2, -2.6, 2.2, 2.4, '#fff'); oval(c, 2, 2.4, 1, 1, 'rgba(255,255,255,.7)'); } c.restore(); [0, 1, 2].forEach(i => curve(c, `M${q * 20} ${10 + i * 4}Q${q * 34} ${7 + i * 5} ${q * 46} ${6 + i * 7 + br}`, 'rgba(255,250,240,.8)', 1)); c.fillStyle = rad(c, q * 29, 4, 1, q * 29, 4, 9, ['rgba(240,110,90,.5)', 'rgba(240,110,90,0)']); c.fillRect(q * 29 - 10, -6, 20, 20); });
+    ball(c, 0, 3, 8, 5.6, ['#8a6a66', '#2c1a1a', '#0c0606']); oval(c, -2.4, 1, 2.2, 1.2, 'rgba(255,255,255,.75)');
+    if (er) ball(c, 0, 19, 4.5, 5.5, ['#7a2a24', '#4a1210', '#2c0808']); else { if (hp) { const m = P2('M-9 13Q0 17 9 13Q8 27 0 27Q-8 27-9 13Z'); c.fillStyle = '#5a1a18'; c.fill(m); inside(c, m, () => oval(c, 0, 26, 6, 4, '#e0736c')); } curve(c, 'M0 8V13M0 13Q-6 18-11 13M0 13Q6 18 11 13', '#3a1f12', 1.8); }
+    // mũ lưỡi trai của quầy
+    c.fillStyle = lin(c, -30, -60, 34, -34, ['#ffd97a', '#f0a92a', '#a86a0a']); c.fill(P2('M-31-31C-30-60 30-60 31-31Q0-41-31-31Z')); c.fillStyle = lin(c, 0, -40, 0, -26, ['#1f7f6c', '#0f4a3f']); c.fill(P2('M-33-30Q0-44 33-30Q38-24 30-25Q0-35-30-25Q-38-24-33-30Z')); ball(c, 0, -55, 3, 2.4, ['#fff0c0', '#f0a92a', '#a86a0a']); c.restore();
+    if (er) { const k = t * 1.4 % 1; shape(c, `M44 ${-40 + k * 14}q6 9 0 12q-6-3 0-12Z`, '#8fd4ff'); }
+    const L = hp ? [-43, -18] : [-15, 74 + ty * 2.5], R = hp ? [43, -18] : [17, 74 - ty * 2.5]; [[-29, L, -1], [29, R, 1]].forEach(([x, p, q]) => { const k = joint([x, 40], p, 30, 30, hp ? q : -q); limb(c, [[x, 40], k, p], 14, F); ball(c, p[0], p[1], 8, 7, F); }); 
+    c.restore();
+    // máy tính tiền và xấp tiền trước mặt
+    c.fillStyle = lin(c, 0, 76, 0, 100, ['#e9edf0', '#9aa4ae']); c.fill(P2('M-34 80H34L42 104H-42Z')); for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) box(c, -27 + i * 8 - r, 84 + r * 6, 6, 4, 1, i === 6 ? '#e4572e' : (Math.floor(t * 7) * 3 + i) % 7 === r && !hp && !er ? '#ffd04a' : '#4a5563');
+    const n = Math.min(7, 2 + (o.streak || 0)); for (let i = 0; i < n; i++) { box(c, 50, 95 - i * 4.4, 30, 5, 1, i % 2 ? '#6fae8c' : '#93c9a8'); box(c, 61, 95 - i * 4.4, 7, 5, 0, '#fff3cf'); }
+    if (hp) for (let i = 0; i < 5; i++) { const k = (o.t * 1.1 + i * .2) % 1; c.globalAlpha = 1 - k; ball(c, -60 + i * 30, 40 - k * 85, 6 * Math.abs(C(k * 9 + i)) + 1.5, 6, ['#fff3b8', '#f7c02e', '#b67a08']); } c.globalAlpha = 1;
+  }
+  return { otter, guest, handOpen, handGun, bug, cabbage, cactus, butterfly, bird, warrior, stone, student, than, giot };
 })();
