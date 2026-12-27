@@ -12,8 +12,8 @@ function parseBank(text) {
   text.split('\n').forEach((line, i) => {
     if (!line.trim()) return;
     const p = line.split('|').map(s => s.trim()), m = /^([VGPR])([123])$/i.exec(p[0] || '');
-    const opts = p.slice(2, 6);
-    if (!m || p.length < 6 || !p[1] || opts.some(o => !o) || new Set(opts).size < 4) return bad.push(i + 1);
+    const opts = p.slice(2, 6).filter((o, k) => o || !k); // 2 đến 4 lựa chọn
+    if (!m || p.length < 6 || !p[1] || !opts[0] || opts.length < 2 || new Set(opts).size < opts.length) return bad.push(i + 1);
     ok.push({ t: m[1].toUpperCase(), l: +m[2], q: p[1], a: opts, e: p.slice(6).join('|') });
   });
   return { ok, bad };

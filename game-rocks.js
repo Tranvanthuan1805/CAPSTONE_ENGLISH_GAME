@@ -3,7 +3,7 @@
   const GR = 420, POS = [130, 830], ground = x => 440 - 95 * Math.exp(-(((x - 480) / 95) ** 2)) - 24 * Math.exp(-(((x - 130) / 90) ** 2)) - 24 * Math.exp(-(((x - 830) / 90) ** 2));
   const from = i => ({ x: POS[i] + (i ? -26 : 26), y: ground(POS[i]) - 92 });
   function fly(i, ang, pow, wind, cb) { const p = from(i), v = 300 + pow * 4.4, a = ang * Math.PI / 180, d = i ? -1 : 1; let vx = Math.cos(a) * v * d, vy = -Math.sin(a) * v; for (let k = 0; k < 420; k++) { vx += wind * .016; vy += GR * .016; p.x += vx * .016; p.y += vy * .016; if (cb && cb(p, k)) return p; const o = POS[1 - i]; if (Math.hypot(p.x - o, p.y - (ground(o) - 42)) < 42 || p.y >= ground(p.x) || p.x < -200 || p.x > 1160) return p; } return p; }
-  function kid(c, i, s) { c.save(); c.translate(POS[i], ground(POS[i])); c.scale(i ? -1 : 1, 1); Art.warrior(c, i, s); c.restore(); }
+  function kid(c, i, s) { c.save(); c.translate(POS[i], ground(POS[i])); c.scale(i ? -1 : 1, 1); Art.thrower(c, i, s); c.restore(); }
   function draw(c, s) {
     c.fillStyle = grad(c, 0, 420, '#f78f5c', '#ffe0a3'); c.fillRect(0, 0, 960, 540); oval(c, 480, 250, 84, 84, '#fff1c4');
     shape(c, 'M0 330Q90 200 190 300Q260 170 390 310Q500 220 600 320Q700 180 800 300Q880 220 960 310V540H0Z', '#e0785a'); shape(c, 'M0 390Q140 290 280 380Q420 310 560 390Q720 290 960 380V540H0Z', '#b9534a');

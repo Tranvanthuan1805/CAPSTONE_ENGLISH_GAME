@@ -7,11 +7,13 @@ Năm game ôn IELTS chạy trên trình duyệt, dùng chung một ngân hàng c
 | Ca thu ngân | `game-cashier.js` |
 | Giữ vườn | `game-garden.js` |
 | Đại chiến ném đá | `game-rocks.js` |
-| Than và Giọt | `game-cave.js` |
+| Lửa và Nước | `game-cave.js` |
 | 15 bậc tới Band 9 | `game-ladder.js` |
 
 - `index.html`: giao diện
-- `app.js`: trang chủ, hộp thiết lập, phần câu hỏi của trung tâm
+- `app.js`: trang chủ, hộp thiết lập
+- `bank.js`: trang Ngân hàng câu hỏi (nhập file, xem trước, tìm, lọc)
+- `sheet-reader.js`: đọc .xlsx, .csv, .tsv và nhận diện cột ngay trên trình duyệt
 - `core.js`: khung chung (hỏi đáp, âm thanh, điểm, kết quả)
 - `sprites.js`: nhân vật và con vật
 - `img/`: ảnh khách mua hàng trong Ca thu ngân
@@ -23,7 +25,7 @@ Mở `index.html`, hoặc chạy `npx serve .`
 
 ## Thêm câu hỏi cho mọi người chơi
 
-Thêm dòng vào `questions.js`, đáp án đúng luôn viết đầu tiên:
+Thêm dòng vào `questions.js`, đáp án đúng luôn viết đầu tiên, câu có 2 hoặc 3 lựa chọn thì để trống cột sai còn thừa:
 
 ```
 V2|Câu hỏi|Đáp án đúng|Sai 1|Sai 2|Sai 3|Giải thích

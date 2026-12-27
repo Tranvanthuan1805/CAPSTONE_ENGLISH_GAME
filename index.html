@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phòng game IELTS</title>
-<meta name="claude:search" content="Bộ 5 game ôn IELTS chơi trên trình duyệt: thu ngân siêu thị, giữ vườn chống sâu bọ, ném đá hai đội, Than và Giọt vượt hang kiểu lửa và nước, 15 bậc tới Band 9 kiểu Ai là triệu phú. Người chơi trả lời câu hỏi trắc nghiệm từ vựng, ngữ pháp, paraphrase, reading. Giáo viên nạp thêm câu hỏi riêng. Nền vàng, nhân vật và con vật vẽ chi tiết, có khối sáng tối và cử động.">
+<meta name="claude:search" content="Bộ 5 game ôn IELTS chơi trên trình duyệt: thu ngân siêu thị, giữ vườn chống sâu bọ, ném đá hai đội, Lửa và Nước vượt hang, 15 bậc tới Band 9 kiểu Ai là triệu phú. Người chơi trả lời câu hỏi trắc nghiệm từ vựng, ngữ pháp, paraphrase, reading. Giáo viên thả file Excel, CSV để nạp câu hỏi riêng, xem trước rồi lưu. Nền vàng, nhân vật và con vật vẽ chi tiết, có khối sáng tối và cử động.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Dela+Gothic+One&display=swap">
 <style>
 :root{color-scheme:light;--bg:#ffc93c;--ink:#1d2433;--red:#c8321f;--teal:#0d6b68;--paper:#fffaf0;--line:#e5d6b6}
@@ -14,7 +14,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;to
 .go,.alt,#extra button{min-height:46px;padding:8px 20px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700}
 .alt,#extra button{background:#fff;color:var(--ink);border:2px solid var(--ink)}button:disabled{cursor:default}#extra button:disabled{opacity:.45}
 .go:hover{background:#a92614}.alt:hover,#extra button:hover:enabled{background:#ffeab0}
-select,input[type=text],textarea{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+select,input[type=text],input[type=search],textarea{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="hub">
@@ -29,24 +29,49 @@ select,input[type=text],textarea{width:100%;min-height:46px;padding:8px 12px;bor
 </style>
 <div class="wrap"><header class="top"><div><p id="cname" hidden></p><h1>Phòng game IELTS</h1></div><p>Năm game, chung một ngân hàng câu hỏi. Chọn một game để chỉnh mức band và bắt đầu.</p></header><div id="tiles"></div></div>
 <style>
-.bank{background:var(--teal);color:#fff;padding-block:clamp(28px,4vw,60px)}.bank h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:8px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px)}.cols>div>p{max-width:62ch}
-.bank label{display:block;font-weight:700;margin:14px 0 4px}.bank :is(input,textarea,select){color:var(--ink)}textarea{min-height:170px;resize:vertical;line-height:1.5}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.chk{display:flex!important;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--red)}
-.fil{display:grid;grid-template-columns:1fr 1fr;gap:10px}#list{background:var(--paper);color:var(--ink);border-radius:12px;margin-top:12px;height:440px;overflow:auto;padding:4px 18px}#list article{padding:12px 0;border-bottom:1px solid var(--line)}#list p{margin:0}#list small{font-size:14px}#list em{font-style:normal;font-weight:700;color:var(--teal)}
-code{background:#0a5553;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere;font-size:14px}#msg{min-height:1.6em;font-weight:700;margin:10px 0 0}.bank :focus-visible{outline-color:#fff}
-@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:10px}.in .row,.sheet .row{margin-top:14px}
+.bank{background:#0b4a49;color:#fff;padding-block:clamp(32px,5vw,72px)}.bank :focus-visible{outline-color:#ffc93c}.bank h3,.bank h4,.bank p{margin:0}
+.bhead{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:end;margin-bottom:22px}.bhead h2{font-size:clamp(28px,4vw,46px)}#sum b{font-size:20px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+#drop{background:#ffc93c;color:var(--ink);border-radius:20px;padding:clamp(18px,2.6vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,210px);gap:8px 20px;align-items:center;position:relative;outline:3px dashed transparent;outline-offset:-12px;transition:background .15s}#drop.over{background:#ffdf85;outline-color:var(--ink)}
+#drop h3{font:400 clamp(22px,2.7vw,32px)/1.2 "Dela Gothic One","Be Vietnam Pro",sans-serif;margin-bottom:8px}#drop svg{width:100%;display:block;transition:transform .2s}#drop.over svg{transform:translateY(-6px) scale(1.04)}#drop .row{margin-top:16px}
+#file{position:absolute;opacity:0;width:1px;height:1px}.pick{display:inline-flex;align-items:center;cursor:pointer}#file:focus-visible+.pick{outline:3px solid var(--ink);outline-offset:3px}#drop .alt{background:transparent}#drop .alt:hover{background:#fff}#derr{font-weight:700;color:#8f1d10;min-height:1.5em;margin-top:8px!important}
+#drop details{grid-column:1/-1}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}summary::before{content:"";width:8px;height:8px;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);margin:0 12px 0 3px;transition:transform .15s}details[open]>summary::before{transform:rotate(45deg)}#drop.has details{display:none}
+textarea{min-height:96px;resize:vertical;line-height:1.5;display:block}
+.stat{background:#0f5f5c;border-radius:20px;padding:clamp(16px,2.2vw,26px);display:flex;flex-direction:column;gap:12px}.stat h3{font-size:18px}
+#grid{display:grid;grid-template-columns:minmax(76px,1.1fr) repeat(3,minmax(0,1fr));gap:6px;flex:1;align-items:stretch}#grid span{font-size:14px;line-height:1.25;align-self:center;text-align:center}#grid .rowh{text-align:left;font-weight:700;font-size:15px}
+#grid button{border:2px solid transparent;border-radius:10px;min-height:50px;color:#fff;font-weight:800;font-size:19px;background:color-mix(in srgb,#17857f var(--k),#0b4a49)}#grid button:hover{border-color:#8fd6cf}#grid [aria-pressed=true]{border-color:#ffc93c}
+#import{background:var(--paper);color:var(--ink);border-radius:20px;margin-top:18px;padding:clamp(16px,2.4vw,30px)}#import :focus-visible,#shelf :focus-visible{outline-color:var(--ink)}#import header{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center}#import h3{font:400 clamp(20px,2.5vw,28px)/1.25 "Dela Gothic One","Be Vietnam Pro",sans-serif;outline:0}#import header p{overflow-wrap:anywhere}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.tabs div{display:flex;align-items:center;border:2px solid var(--line);border-radius:10px;padding-left:10px;max-width:100%}.tabs .on{border-color:var(--ink);background:#fff}.tabs input{width:20px;height:20px;accent-color:var(--teal);flex:none}.tabs button{border:0;background:none;min-height:44px;padding:4px 12px;font-weight:500;overflow-wrap:anywhere}.tabs b{color:var(--teal)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px;padding:4px 0 12px}.map label{font-weight:700;font-size:14px}.map select{display:block;font-weight:500;margin-top:3px}
+.def{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#ffeab0;border-radius:12px;padding:10px 16px;margin:4px 0 12px}.def p{flex:1 1 260px}.def select{width:auto}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#efe3c8;border-radius:12px;padding:4px}.seg button{border:0;background:none;border-radius:9px;min-height:44px;padding:4px 14px;font-weight:700;color:var(--ink)}.seg [aria-pressed=true]{background:#fff}
+.bank ol,.bank ul{list-style:none;margin:12px 0 0;padding:0}#import ol{max-height:460px;overflow:auto;border-top:2px solid var(--ink)}#import li:not(.none){display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.no{font-size:14px;color:#6a6150;font-variant-numeric:tabular-nums;padding-top:2px}.bank h4{font-size:16px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.ans{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.ans>*{border-radius:7px;padding:2px 10px;font-size:15px;background:#efe3c8;font-weight:500;overflow-wrap:anywhere}.ans b{background:#1b7a45;color:#fff;font-weight:700}.why{color:var(--red);font-weight:700}
+.set2{display:flex;gap:6px}.set2 select{width:auto;font-size:15px;padding:4px 6px;min-height:44px}.del{border:0;background:none;color:var(--red);font-weight:700;min-height:44px;padding:4px 10px;border-radius:8px}.del:hover{background:#f7dcd2}.none{padding:22px 0;text-align:center}#more2{margin-top:12px}
+#shelf{background:var(--paper);color:var(--ink);border-radius:20px;margin-top:18px;padding:clamp(16px,2.4vw,30px)}.tool{display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto;gap:10px;align-items:center}.tool select{width:auto}
+.sub{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;margin-top:10px}.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--teal);flex:none}
+#msg{font-weight:700}#msg button,#clear{border:0;background:none;color:var(--red);font-weight:700;min-height:44px;text-decoration:underline;padding:0 6px}
+#list{height:470px;overflow:auto;border-top:2px solid var(--ink)}#list li{position:relative;padding:13px 72px 13px 0;border-bottom:1px solid var(--line)}#list li.none{padding-right:0;border:0}#list li p{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:4px}#list small{font-size:14px}#list>li>small{display:block;margin-top:6px;color:#544c3c}#list .del{position:absolute;right:4px;top:8px}#more{border:2px solid var(--ink);background:none;border-radius:10px;min-height:44px;padding:4px 18px;font-weight:700}
+.tag{border-radius:6px;padding:1px 9px;color:#fff;font-weight:700}.V{background:#0d6b68}.G{background:#a8371f}.P{background:#6b3f8f}.R{background:#2a5a94}.own{border:1.5px solid var(--ink);border-radius:6px;padding:0 8px;font-weight:700}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 40px;margin-top:22px;align-items:start}.opt>div>label:not(.chk){display:block;font-weight:700;margin-bottom:4px}.opt input[type=text]{color:var(--ink)}.opt .chk input{accent-color:#ffc93c}.opt .alt{margin-top:12px}.opt p{max-width:60ch}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}.tool{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tool>*{width:100%!important;grid-column:auto}.tool input,.tool .seg{grid-column:1/-1}.tool .seg button{flex:1 1 auto}}
+@media(max-width:640px){#drop{grid-template-columns:minmax(0,1fr)}#drop svg{max-width:180px;grid-row:1}.opt{grid-template-columns:minmax(0,1fr)}#import li:not(.none){grid-template-columns:28px minmax(0,1fr)}.set2{grid-column:1/-1}.set2 select{flex:1 1 0;width:0}.seg button{padding:4px 9px;font-size:15px;white-space:nowrap}#grid .rowh{font-size:13.5px}#import header .row>*{flex:1 1 auto}}
 </style>
-<section class="bank"><div class="wrap cols"><div><h2 class="t">Câu hỏi của trung tâm</h2>
-<p>Dán mỗi câu một dòng, copy thẳng từ Excel hay Google Sheets cũng được. Đáp án đúng luôn viết đầu tiên, game tự xáo trộn.</p>
-<p><code>V2|Câu hỏi|Đáp án đúng|Sai 1|Sai 2|Sai 3|Giải thích</code></p>
-<p>Chữ đầu là chủ điểm: V từ vựng, G ngữ pháp, P paraphrase, R reading. Số là mức: 1 band 4–5, 2 band 5.5–6.5, 3 band 7+.</p>
-<label for="center">Tên trung tâm</label><input type="text" id="center" maxlength="60" autocomplete="off">
-<label for="paste">Câu hỏi riêng</label><textarea id="paste" spellcheck="false"></textarea>
-<label class="chk"><input type="checkbox" id="only"> Chỉ dùng câu hỏi riêng (cần ít nhất 4 câu)</label>
-<div class="row"><button class="go" id="save">Lưu câu hỏi</button><button class="alt" id="copy">Copy toàn bộ ngân hàng</button></div><p id="msg" role="status"></p>
-<p>Câu hỏi riêng lưu trên trình duyệt của máy này.</p></div>
-<div><h2 class="t" id="cnt"></h2><div class="fil"><select id="ft" aria-label="Lọc chủ điểm"></select><select id="fl" aria-label="Lọc mức"></select></div><div id="list" tabindex="0"></div></div></div></section>
+<section class="bank"><div class="wrap">
+<div class="bhead"><h2 class="t">Ngân hàng câu hỏi</h2><p id="sum"></p></div>
+<div class="duo"><div id="drop"><div><h3>Thả file câu hỏi vào đây</h3><p>Nhận .xlsx, .csv, .tsv, nhiều file và nhiều trang tính cùng lúc. Cột câu hỏi, lựa chọn, đáp án được nhận tự động, anh chị xem trước rồi mới lưu.</p>
+<div class="row"><input type="file" id="file" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt"><label class="go pick" for="file">Chọn file</label><button class="alt" id="tpl">Copy bảng mẫu</button></div><p id="derr" role="status"></p></div>
+<svg viewBox="0 0 220 190" aria-hidden="true"><path d="M20 172h176" stroke="#d99d12" stroke-width="12" stroke-linecap="round"/><g transform="rotate(-7 80 100)"><rect x="18" y="38" width="122" height="130" rx="10" fill="#0f7a4a"/><path d="M130 38h0a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-8V38z" fill="#0a5a36"/><rect x="28" y="64" width="102" height="94" rx="4" fill="#fff"/><path d="M28 83h102M28 102h102M28 121h102M28 140h102M56 64v94M100 64v94" stroke="#b9d9c8" stroke-width="2.5"/><rect x="28" y="64" width="102" height="19" rx="4" fill="#bfe6cf"/><path d="M62 92h30M62 111h24M62 130h31M62 149h20" stroke="#1d2433" stroke-width="5" stroke-linecap="round"/><path d="M106 92h16M106 130h14" stroke="#c8321f" stroke-width="5" stroke-linecap="round"/><path d="M30 46l10 12M40 46L30 58" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><g transform="rotate(9 170 70)"><rect x="124" y="26" width="84" height="56" rx="10" fill="#a98114" opacity=".45" transform="translate(4 6)"/><rect x="124" y="26" width="84" height="56" rx="10" fill="#fff"/><circle cx="142" cy="44" r="9" fill="#0d6b68"/><path d="M138 44l3 3.500 6-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 44h36M136 65h52" stroke="#1d2433" stroke-width="5" stroke-linecap="round"/></g><g transform="rotate(-5 176 128)"><rect x="142" y="102" width="70" height="46" rx="9" fill="#a98114" opacity=".45" transform="translate(4 6)"/><rect x="142" y="102" width="70" height="46" rx="9" fill="#c8321f"/><path d="M154 117h44M154 133h28" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>
+<details><summary>Dán thẳng từ Excel hoặc Google Sheets</summary><textarea id="paste" spellcheck="false" aria-label="Dán vùng ô đã copy" placeholder="Bôi đen vùng ô trong bảng tính, Ctrl+C rồi Ctrl+V vào đây"></textarea></details></div>
+<div class="stat"><h3>Số câu theo chủ điểm và mức</h3><div id="grid"></div><p>Bấm một ô để xem các câu đó.</p></div></div>
+<div id="import" hidden></div>
+<div id="shelf"><div class="tool"><input type="search" id="find" placeholder="Tìm trong câu hỏi" aria-label="Tìm câu hỏi" autocomplete="off"><div class="seg" id="src"><button data-s="all">Tất cả</button><button data-s="base">Có sẵn</button><button data-s="own">Của trung tâm</button></div><select id="ft" aria-label="Lọc chủ điểm"></select><select id="fl" aria-label="Lọc mức"></select></div>
+<div class="sub"><b id="cnt"></b><p id="msg" role="status"></p><label class="chk"><input type="checkbox" id="show"> Hiện đáp án</label></div><ul id="list" tabindex="0"></ul><button id="clear" hidden>Xoá hết câu của trung tâm</button></div>
+<div class="opt"><div><label for="center">Tên trung tâm, hiện ở đầu trang</label><input type="text" id="center" maxlength="60" autocomplete="off"></div>
+<div><label class="chk"><input type="checkbox" id="only"> Chỉ dùng câu của trung tâm khi chơi</label><p id="onlynote"></p></div>
+<div><p>Câu của trung tâm lưu trên trình duyệt của máy này. File được đọc tại chỗ, không gửi đi đâu.</p></div><div><button class="alt" id="copy" style="margin-top:0">Copy cả ngân hàng ra bảng tính</button></div></div>
+</div></section>
 </main>
 <style>
 dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--paper);color:var(--ink)}dialog::backdrop{background:rgba(29,36,51,.7)}
@@ -77,5 +102,5 @@ dialog canvas{display:block;width:100%;aspect-ratio:16/9;max-height:34dvh;object
 </style>
 <section id="play" hidden><div class="bar"><h1 id="gname"></h1><button id="snd"></button><button id="pause">Tạm dừng</button><button id="full">Toàn màn hình</button><button id="quit">Thoát</button></div><div id="hud"></div>
 <div class="area"><div class="left"><div class="scr"><canvas id="cv"></canvas><div id="held" hidden>Đang tạm dừng</div></div><div id="extra"></div><div id="pad"></div></div><div id="q"></div></div><div id="result" hidden></div></section>
-<script src="questions.js"></script><script src="core.js"></script><script src="sprites.js"></script><script src="game-cashier.js"></script><script src="game-garden.js"></script><script src="game-rocks.js"></script><script src="game-cave.js"></script><script src="game-ladder.js"></script><script src="app.js"></script>
+<script src="questions.js"></script><script src="core.js"></script><script src="sprites.js"></script><script src="game-cashier.js"></script><script src="game-garden.js"></script><script src="game-rocks.js"></script><script src="game-cave.js"></script><script src="game-ladder.js"></script><script src="sheet-reader.js"></script><script src="bank.js"></script><script src="app.js"></script>
 </body></html>

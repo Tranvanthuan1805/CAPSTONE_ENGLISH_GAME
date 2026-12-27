@@ -14,7 +14,6 @@ const Art = (() => {
   // ---------- NGƯỜI ----------
   const SK = { sang: ['#ffe3cb', '#f3c3a0', '#c98760'], vua: ['#f7cfa8', '#dfa577', '#a86a43'], ngam: ['#e2ac7e', '#bd7f52', '#7f4c2c'] };
   const LOOK = {
-    chien:{ sk: 'ngam', hair: ['#a65a2c', '#6b3214', '#3a1808'], st: 'mu', rau: 1 }, nu: { sk: 'sang', hair: ['#f0c46b', '#b9832f', '#6e4a14'], st: 'mu', fem: 1 },
     thi:  { sk: 'vua', hair: ['#5a4238', '#241815', '#0e0908'], st: 'ngan' }
   };
   const FACE = P2('M-44-16C-47-60-25-76 0-76C25-76 47-60 44-16C44 12 37 34 21 49C11 58-11 58-21 49C-37 34-44 12-44-16Z');
@@ -159,23 +158,56 @@ const Art = (() => {
 
   // ---------- NGƯỜI TOÀN THÂN ----------
   const face = (c, key, m, x, y, k, o) => { c.save(); c.translate(x, y); c.scale(k, k); c.rotate(o.tilt || 0); head(c, LOOK[key], m, o); o.over?.(); c.restore(); };
-  function warrior(c, i, s) {
-    const t = s.t + i * 1.7, me = s.turn === i, arm = s.armed && me && !s.rock, sw = me ? s.swing : 0, hu = s.hurt?.[i] || 0, low = s.hp[i] <= 35, br = S(t * 2.2) * 1.1, key = i ? 'nu' : 'chien', f = i ? -1 : 1;
-    const cl = i ? ['#6cb2ee', '#2a6fb0', '#123c68'] : ['#f58a6d', '#cb3c25', '#6f1a0c'], lea = ['#b57a48', '#7a4a26', '#3f220e'], bt = ['#7d5a40', '#4a3324', '#22150c'], sk = SK[LOOK[key].sk], st = ['#ffffff', '#b4bdc8', '#69737f', '#343b45'];
-    oval(c, 2, 2, 42, 7, 'rgba(40,20,0,.3)'); c.rotate(-hu * .16); c.translate(-hu * 7, 0);
-    const win = (s.wind || 0) * f, fl = S(t * 5) * 4; c.fillStyle = lin(c, -40, -80, 0, -20, cl); c.fill(P2(`M-13 ${-80 + br}Q${-34 + win * .5} -62 ${-38 + win + fl}-20Q${-26 + win * .7} ${-15 - fl} ${-14 + win * .4}-22L2-40Z`)); curve(c, `M-14 ${-70 + br}Q${-26 + win * .4}-50 ${-28 + win * .8 + fl}-22`, 'rgba(0,0,0,.25)', 3);
-    const cr = arm ? 3 : 0; [[-6, -15 - cr], [7, 15 + cr]].forEach(([h, fx]) => { const k = joint([h, -40 + cr], [fx, -8], 17, 18, -1); limb(c, [[h, -40 + cr], k, [fx, -8]], 13, ['#c9b48c', '#8f7a55', '#4c3e28']); limb(c, [[fx, -13], [fx, -3], [fx + 8, -3]], 11, bt); curve(c, `M${fx - 5}-12H${fx + 5}`, '#d9b98a', 1.6); });
-    const A = [-14, -76 + br], h1 = arm ? [-27, -62] : low ? [-7, -48] : [-24, -46 + br]; const k1 = joint(A, h1, 17, 17, 1); limb(c, [A, k1], 11, cl); limb(c, [k1, h1], 8.5, sk); ball(c, h1[0], h1[1], 5.5, 5.5, sk);
-    c.save(); c.translate(0, cr); const d = P2(`M-18 ${-80 + br}Q0 ${-88 + br} 18 ${-80 + br}Q21-62 16-44L20-28Q0-21-20-28L-16-44Q-21-62-18 ${-80 + br}Z`); c.fillStyle = lin(c, -20, -80, 22, -30, cl); c.fill(d); const v = P2(`M-15 ${-79 + br}L-6 ${-83 + br}Q0-76 6 ${-83 + br}L15 ${-79 + br}Q17-62 14-46L-14-46Q-17-62-15 ${-79 + br}Z`); c.fillStyle = lin(c, -16, -80, 18, -46, lea); c.fill(v); inside(c, v, () => { for (let r = 0; r < 4; r++) { curve(c, `M-18 ${-72 + r * 8}Q0 ${-68 + r * 8} 18 ${-72 + r * 8}`, 'rgba(30,12,0,.45)', 1.6); for (let q = 0; q < 5; q++) oval(c, -12 + q * 6, -74 + r * 8, 1.1, 1.1, '#f0cf8e'); } }); limb(c, [[-15, -44], [15, -44]], 6, ['#8a5a30', '#4a2b12', '#241206']); c.fillStyle = lin(c, -5, -48, 5, -40, ['#fff0b0', '#d9a02a', '#7a5208']); c.fillRect(-5, -48, 10, 9); curve(c, 'M-10-36V-26M0-36V-24M10-36V-26', 'rgba(0,0,0,.25)', 2); c.restore();
-    const B = [14, -76 + br], h2 = arm ? [-12, -108 + S(t * 9)] : sw > 0 ? [32 - (1 - sw) * 4, -92 + (1 - sw) * 34] : hu ? [22, -88] : [25, -50 + br], k2 = joint(B, h2, 18, 18, arm ? 1 : -1);
-    const hd = () => face(c, key, hu ? .1 : low ? .22 : arm ? .5 : .85, 1, -103 + br + cr, .36, { t, seed: i * 3, turn: 9, wow: hu > .35 ? 1 : 0, look: arm ? [3, -1] : [2.4, 0], tilt: hu * -.2, over: () => {
-      if (i) { const w = S(t * 2.4) * 5; c.fillStyle = lin(c, -60, 0, -30, 90, LOOK.nu.hair); for (let q = 0; q < 6; q++) ball(c, -46 - q * 2 + w * q * .25, 10 + q * 15, 13 - q, 11, LOOK.nu.hair); oval(c, -58 + w * 1.4, 98, 8, 6, '#2a6fb0'); }
-      c.fillStyle = lin(c, -40, -100, 48, -20, st); c.fill(P2('M-52-22C-58-82-32-108 0-108C32-108 58-82 52-22Q26-38 0-38Q-26-38-52-22Z')); curve(c, 'M-52-22Q-26-40 0-40Q26-40 52-22', '#555f6b', 11); curve(c, 'M-50-25Q-26-43 0-43Q24-43 40-32', '#e9eef3', 3); curve(c, 'M-30-84Q-20-96-4-98', 'rgba(255,255,255,.9)', 7); curve(c, 'M9-106Q14-70 9-42', '#69737f', 6); [-38, -19, 1, 21, 40].forEach((X, q) => ball(c, X, -34 + Math.abs(q - 2) * 3.4 - 5, 3.2, 3.2, st)); box(c, 5, -40, 9, 34, 4, '#8a94a0');
-      for (let q = 0; q < 9; q++) curve(c, `M4-106Q${-6 - q * 6}-${146 - q * 3} ${-34 - q * 6 + S(t * 4 + q * .5) * 6 + win * .4}-${128 - q * 9}`, cl[q % 3], 9); } });
-    if (arm) { limb(c, [B, k2], 11, cl); limb(c, [k2, h2], 9, sk); } hd(); if (!arm) { limb(c, [B, k2], 11, cl); limb(c, [k2, h2], 9, sk); limb(c, [[k2[0] * .45 + h2[0] * .55, k2[1] * .45 + h2[1] * .55], [k2[0] * .25 + h2[0] * .75, k2[1] * .25 + h2[1] * .75]], 10.5, lea); } ball(c, h2[0], h2[1], 6, 6, sk);
-    ball(c, 15, -78 + br, 9, 7, st); if (arm) { stone(c, h2[0] - 1, h2[1] - 11, 13, 0); ball(c, h2[0] + 5, h2[1] - 3, 4, 4, sk); }
-    if (low && !hu) { const k = t * .9 % 1; c.globalAlpha = 1 - k; shape(c, `M20 ${-118 + k * 16}q5 7 0 10q-5-3 0-10Z`, '#8fd4ff'); c.globalAlpha = 1; }
+  // ---------- ĐẤU THỦ NÉM ĐÁ: gốc ở chân, mặt quay phải, viên đá rời tay ở (26, -92) ----------
+  const OUT = '#2a1a1c';
+  const ink = (c, d, fill, w = 2) => { const p = d instanceof Path2D ? d : P2(d); c.fillStyle = fill; c.fill(p); c.lineWidth = w; c.strokeStyle = OUT; c.lineJoin = c.lineCap = 'round'; c.stroke(p); return p; };
+  const egg = (x, y, rx, ry, a = 0) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, a, 0, 7); return p; };
+  const mix = (a, b, k) => a.map((v, q) => v + (b[q] - v) * k);
+  function mood(c, s, i) { const me = s.turn === i, hu = s.hurt?.[i] || 0; return { t: s.t + i * 1.7, arm: s.armed && me && !s.rock, sw: me ? s.swing : 0, hu, low: s.hp[i] <= 35, win: s.hp[1 - i] <= 0, wind: (s.wind || 0) * (i ? -1 : 1) }; }
+  function eyeball(c, x, y, r, m, seed, look) { if (m.hu > .15) { curve(c, `M${x - r * .7} ${y - r * .7}L${x + r * .7} ${y + r * .7}M${x + r * .7} ${y - r * .7}L${x - r * .7} ${y + r * .7}`, OUT, 2.6); return; } const o = blink(m.t, seed); c.save(); c.translate(x, y); c.scale(1, o); ink(c, egg(0, 0, r, r * 1.1), '#fff', 1.6); oval(c, look, 0, r * .56, r * .66, '#1c1014'); oval(c, look - r * .2, -r * .28, r * .22, r * .22, '#fff'); c.restore(); }
+  function extras(c, m, x, y) {
+    if (m.hu > .1) for (let q = 0; q < 4; q++) { const a = m.t * 7 + q * 1.57, X = x + C(a) * 26, Y = y + S(a) * 7; poly(c, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => [X + C(k * .628 - 1.57) * (k % 2 ? 2.4 : 6), Y + S(k * .628 - 1.57) * (k % 2 ? 2.4 : 6)]), '#ffd83d'); }
+    else if (m.low) { const k = m.t * .9 % 1; c.globalAlpha = 1 - k; shape(c, `M${x + 24} ${y + 4 + k * 16}q5 8 0 11q-5-3 0-11Z`, '#7fd0ff'); c.globalAlpha = 1; }
   }
+  function claw(c, x, y, a, k, open, F) { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); ink(c, `M-6 6C-14 0-15-14-6-22C-3-14 0-11 3-10C6 0 3 8-6 6Z`, lin(c, -14, -20, 6, 6, F)); c.save(); c.rotate(open); ink(c, 'M-2 7C10 8 17-4 13-20C7-16 3-10 1-6Z', lin(c, 0, -16, 14, 8, F)); c.restore(); curve(c, 'M-10-4Q-11-10-8-14', 'rgba(255,255,255,.55)', 2.4); c.restore(); }
+  function crab(c, s) {
+    const m = mood(c, s, 0), t = m.t, F = ['#ff9d7a', '#e8492c', '#a3210f'], br = S(t * 2.4) * 1.2, bob = m.win ? Math.abs(S(t * 9)) * -9 : 0;
+    oval(c, 0, 2, 46, 7, 'rgba(40,20,0,.3)'); c.translate(-m.hu * 8, bob); c.rotate(-m.hu * .2);
+    [[-4, -30, 0], [8, -8, 1.3], [16, 16, 2.6], [22, 38, 3.9]].forEach(([h, f, q]) => { const F1 = [f + S(t * 2 + q) * 1.2, -1 - bob * .6], k = joint([h, -18], F1, 17, 17, f < h ? 1 : -1); line(c, [[h, -18], k, F1], OUT, 9); limb(c, [[h, -18], k, F1], 6, F); });
+    // vỏ ốc và lá cờ
+    const w = clamp(m.wind * .3, -10, 10), f = S(t * 6) * 3; line(c, [[-24, -78], [-30, -112]], '#5b3a22', 3.4); ink(c, `M-30-112Q${-18 + w} ${-116 + f} ${-4 + w}-${106 - f}Q${-18 + w} ${-98 + f} -27-95Z`, '#e8492c', 1.8);
+    const sh = ink(c, 'M22-22C26-52 8-84-20-82C-46-80-54-52-46-34C-38-14-6-10 22-22Z', rad(c, -20, -66, 4, -12, -44, 46, ['#fff6df', '#f3cf97', '#c98d4e', '#8a5426']), 2.4);
+    inside(c, sh, () => { for (let q = 0; q < 9; q++) curve(c, `M-14-44Q${-14 + C(q * .7) * 26} ${-44 + S(q * .7) * 20} ${-14 + C(q * .7 + .35) * 50} ${-44 + S(q * .7 + .35) * 46}`, q % 2 ? 'rgba(200,75,45,.5)' : 'rgba(255,250,230,.45)', 5); c.beginPath(); for (let q = 0; q <= 70; q++) { const a = q / 70 * 12 + .5, r = 34 * Math.exp(-q / 70 * 2.2); c[q ? 'lineTo' : 'moveTo'](-14 + C(a) * r, -45 + S(a) * r * .95); } c.strokeStyle = '#7a4420'; c.lineWidth = 3; c.stroke(); }); curve(c, 'M-40-56Q-35-70-22-74', 'rgba(255,255,255,.8)', 4);
+    claw(c, 2, -20, -.5, .62, .15 + Math.abs(S(t * 2)) * .2, F);
+    const b = ink(c, `M2-14C-4-32 4-${50 + br} 22-${50 + br}C40-${50 + br} 46-32 40-16C34-6 8-6 2-14Z`, rad(c, 14, -42, 2, 20, -26, 30, ['#ffb898', '#f0593a', '#b32a14'])); inside(c, b, () => { oval(c, 22, -10, 17, 8, 'rgba(255,225,190,.6)'); [[9, -36], [13, -41], [35, -38]].forEach(q => oval(c, q[0], q[1], 1.8, 1.8, 'rgba(140,25,8,.5)')); });
+    const e = m.hu > .15 ? 6 : 0; [[15, 13], [30, 32]].forEach(([a, x], q) => { const X = x + S(t * 1.8 + q) * 1.5, Y = -68 + e - br; line(c, [[a, -47], [X, Y]], OUT, 7); line(c, [[a, -47], [X, Y]], '#f0593a', 4); eyeball(c, X, Y - 3, 8, m, q * .1, 2.4); if (!m.hu) curve(c, q ? `M${X - 6} ${Y - 14}L${X + 7} ${Y - (m.arm ? 11 : 16)}` : `M${X - 7} ${Y - (m.low ? 10 : 15)}L${X + 6} ${Y - 14}`, OUT, 2.6); });
+    if (m.hu > .15) ink(c, egg(24, -23, 4, 5), '#6d1410', 1.8); else if (m.low) curve(c, 'M16-21Q24-28 32-21', OUT, 2.4); else ink(c, 'M14-27Q24-24 34-27Q32-15 24-15Q16-15 14-27Z', '#7d1812', 1.8);
+    const H = m.arm ? [16, -99 + S(t * 9)] : m.win ? [44, -84] : m.sw > 0 ? mix([46, -46], [36, -88], m.sw) : [47, -44 + br], k = joint([36, -26], H, m.arm ? 46 : 30, m.arm ? 52 : 40, 1);
+    line(c, [[36, -26], k, H], OUT, 12); limb(c, [[36, -26], k, H], 8.5, F); if (m.arm) stone(c, H[0] - 1, H[1] - 16, 13, 0); claw(c, H[0], H[1], m.arm ? -.1 : m.sw > 0 ? .9 : .3, 1.02, m.arm ? .28 : m.sw > 0 ? .6 : .1 + Math.max(0, S(t * 2.7)) * .22, F); extras(c, m, 20, -90);
+  }
+  function elephant(c, s) {
+    const m = mood(c, s, 1), t = m.t, G = ['#c3def5', '#7fa9d1', '#456d9a'], D = ['#8fb3d6', '#5b84ae', '#345579'], br = S(t * 2) * 1.1, bob = m.win ? Math.abs(S(t * 8)) * -8 : 0;
+    oval(c, 0, 2, 44, 7, 'rgba(40,20,0,.3)'); c.translate(-m.hu * 8, 0); c.rotate(-m.hu * .16);
+    const leg = (x, col, l) => { ink(c, `M${x - 9}-30L${x - 8} ${-3 + l}Q${x} ${2 + l} ${x + 9} ${-3 + l}L${x + 9}-30Z`, lin(c, x - 9, 0, x + 10, 0, col)); [-4, 1, 6].forEach(d => curve(c, `M${x + d - 1.5} ${-2 + l}q1.8-4 3.6 0`, '#fff4e6', 1.8)); }; leg(-18, D, bob * .4); leg(10, D, bob * .4);
+    c.translate(0, bob); const tl = S(t * 4) * 6; curve(c, `M-36-44Q${-48}-38 ${-46 + tl * .5} ${-26}`, OUT, 5); curve(c, `M-36-44Q-48-38 ${-46 + tl * .5}-26`, G[1], 2.6); ball(c, -46 + tl * .5, -23, 3.6, 5, D);
+    const b = ink(c, egg(-8, -40, 32, 25 + br * .5), rad(c, -18, -56, 4, -8, -40, 38, G), 2.4); inside(c, b, () => { shape(c, 'M-30-72H8Q12-46 4-34Q-12-28-28-36Q-36-52-30-72Z', '#2a6fd0'); curve(c, 'M-30-68Q-34-48-27-36Q-12-28 3-35Q11-46 8-70', '#ffcf45', 4); [[-18, -52], [-6, -46], [-14, -40]].forEach(q => poly(c, [[q[0], q[1] - 4], [q[0] + 3.4, q[1]], [q[0], q[1] + 4], [q[0] - 3.4, q[1]]], '#fff3cf')); }); leg(-26, G, 0); leg(2, G, 0);
+    const nod = m.arm ? -3 : 0; c.save(); c.translate(0, nod - br * .5);
+    ink(c, 'M-10-88C-8-104 30-106 36-84C42-66 34-46 18-46C0-46-10-62-10-88Z', rad(c, 6, -90, 3, 14, -74, 34, G), 2.4); curve(c, 'M0-94Q8-101 18-99', 'rgba(255,255,255,.65)', 4); [2, 8, 13].forEach((x, q) => curve(c, `M${x}-99q${-3 + S(t * 3 + q) * 2}-7 1-11`, OUT, 1.8));
+    // vòi
+    const P = [32, -70], T = m.arm ? [-2, -112 + S(t * 9)] : m.win ? [40, -118] : m.sw > 0 ? mix([44, -34], [40, -96], m.sw) : [45 + S(t * 1.7) * 3, -34 + S(t * 2.1) * 2], K = m.arm ? [56, -128] : m.win ? [66, -92] : m.sw > 0 ? [58, -66] : [50, -66];
+    const pt = q => [(1 - q) ** 2 * P[0] + 2 * q * (1 - q) * K[0] + q * q * T[0], (1 - q) ** 2 * P[1] + 2 * q * (1 - q) * K[1] + q * q * T[1]], tr = []; for (let q = 0; q <= 26; q++) tr.push(pt(q / 26));
+    if (m.arm) stone(c, T[0] - 6, T[1] - 4, 13, 0);
+    if (!m.arm && !m.win) ink(c, m.hu > .15 ? 'M22-56Q28-60 34-54Q30-44 24-48Z' : m.low ? 'M20-52Q26-57 32-52Q27-51 20-52Z' : 'M18-58Q26-52 36-58Q34-46 26-47Q19-48 18-58Z', '#7a2230', 1.8); else ink(c, 'M18-60Q26-55 36-61Q36-46 27-46Q19-47 18-60Z', '#7a2230', 1.8);
+    tr.forEach((q, n) => oval(c, q[0], q[1], 11.6 - n * .2, 11.6 - n * .2, OUT)); tr.forEach((q, n) => oval(c, q[0], q[1], 9.6 - n * .2, 9.6 - n * .2, G[1])); tr.forEach((q, n) => oval(c, q[0] - 2, q[1] - 2.4, 4.8 - n * .1, 4.8 - n * .1, 'rgba(205,229,250,.35)'));
+    for (let n = 6; n < 25; n += 4) { const [x, y] = tr[n], [u, v] = [tr[n + 1][0] - x, tr[n + 1][1] - y], l = Math.hypot(u, v) || 1, r = 7 - n * .15; curve(c, `M${x - v / l * r} ${y + u / l * r}Q${x + u / l * 3} ${y + v / l * 3} ${x + v / l * r} ${y - u / l * r}`, 'rgba(40,75,115,.5)', 1.6); } oval(c, T[0], T[1], 3, 2.4, '#345579');
+    ink(c, 'M27-60Q30-50 40-50Q38-60 33-64Z', '#fffaf0', 1.6);
+    eyeball(c, 21, -78, 7, m, 1, 2); if (!m.hu) curve(c, m.low ? 'M13-88L26-91' : m.arm ? 'M13-91L27-87' : 'M13-90Q20-94 27-90', OUT, 2.8); c.fillStyle = rad(c, 15, -64, 1, 15, -64, 8, ['rgba(255,120,130,.55)', 'rgba(255,120,130,0)']); c.fillRect(6, -73, 18, 18);
+    // tai phe phẩy
+    c.save(); c.translate(4, -80); c.rotate(S(t * 3) * .1 + (m.arm ? .16 : 0) + clamp(m.wind * .004, -.15, .15)); ink(c, 'M2-12C-14-26-40-18-38 6C-37 26-20 36-8 26C2 18 8 4 2-12Z', lin(c, -38, -16, 4, 26, G), 2.4); shape(c, 'M-3-7C-14-16-31-11-30 6C-29 19-18 26-10 19C-3 12 1 2-3-7Z', '#f3a9b4'); curve(c, 'M-25-3Q-27 8-20 16', 'rgba(255,255,255,.45)', 2.6); c.restore();
+    if (m.low) { c.save(); c.translate(6, -92); c.rotate(.5); [0, 1.57].forEach(a => { c.save(); c.rotate(a); box(c, -8, -2.6, 16, 5.2, 2, '#f7dcb8'); c.restore(); }); c.restore(); }
+    c.restore(); extras(c, m, 14, -110 + nod);
+  }
+  const thrower = (c, i, s) => i ? elephant(c, s) : crab(c, s);
   function stone(c, x, y, r, a) { c.save(); c.translate(x, y); c.rotate(a); const d = P2(`M${-r} ${-r * .3}L${-r * .4} ${-r}L${r * .55} ${-r * .85}L${r} ${r * .1}L${r * .5} ${r * .9}L${-r * .6} ${r * .8}Z`); c.fillStyle = rad(c, -r * .4, -r * .5, 1, 0, 0, r * 1.25, ['#e6e4dd', '#99968f', '#514e4c']); c.fill(d); inside(c, d, () => { poly(c, [[-r * .4, -r], [r * .55, -r * .85], [r * .1, -r * .1], [-r, -r * .3]], 'rgba(255,255,255,.22)'); curve(c, `M${r * .1} ${-r * .1}L${r * .3} ${r * .5}M${-r * .6} ${r * .1}L${-r * .2} ${r * .5}`, 'rgba(40,35,30,.5)', 1.2); for (let i = 0; i < 9; i++) oval(c, S(i * 7) * r * .7, C(i * 5) * r * .7, 1, 1, 'rgba(50,45,40,.45)'); }); c.restore(); }
   // o: {t, step 0..1 đang leo, move, win, fall, worry}
   function student(c, o) {
@@ -185,15 +217,16 @@ const Art = (() => {
     hand(-1, o.win); const d = P2(`M-18 ${-81 + br * .6}Q0-90 18 ${-81 + br * .6}Q19-60 15-42Q0-38-15-42Q-19-60-18 ${-81 + br * .6}Z`); c.fillStyle = lin(c, -18, -80, 20, -44, sh); c.fill(d); curve(c, 'M-9-74Q-12-58-8-44M12-72Q14-58 11-45', 'rgba(90,105,130,.35)', 2); limb(c, [[-14, -43], [14, -43]], 5, ['#6b4a2c', '#3b2513', '#1a0f06']); box(c, -3.5, -46, 7, 6, 1, '#e4b64a'); poly(c, [[-4, -83], [4, -83], [6 + br * .4, -56], [0, -50], [-5, -56]], '#c62c22'); poly(c, [[1, -83], [4, -83], [6 + br * .4, -56], [0, -50]], '#8d150f'); poly(c, [[-10, -86], [0, -82], [-7, -75]], '#fff'); poly(c, [[10, -86], [0, -82], [7, -75]], '#dfe5ec');
     face(c, 'thi', o.fall ? .1 : o.win ? 1 : o.worry ? .32 : .82, 0, -104 + br * .6, .34, { t, seed: 2, turn: 7, wow: o.fall ? 1 : 0, look: [2.2, -1.6] }); hand(1, o.win); if (o.worry) { const k = t % 1; c.globalAlpha = 1 - k; shape(c, `M-18 ${-116 + k * 16}q5 8 0 11q-5-3 0-11Z`, '#9fdcff'); c.globalAlpha = 1; }
   }
-  // ---------- THAN VÀ GIỌT ----------
+  // ---------- LỬA VÀ NƯỚC ----------
   const squash = (c, p) => { const v = clamp(p.vy / 700, -1, 1); if (!p.g) c.scale(1 - Math.abs(v) * .13, 1 + Math.abs(v) * .18); };
   const toy = (c, x, y, o, iris, look) => { c.save(); c.translate(x, y); c.scale(1, o); ball(c, 0, 0, 5.2, 6.3, ['#fff', '#fff', '#cfd4dc']); oval(c, 1.5 + look, .4, 3.4, 4.2, iris); oval(c, 1.8 + look, .5, 1.9, 2.6, '#070405'); oval(c, .7 + look, -1.4, 1.2, 1.3, '#fff'); c.restore(); };
   function than(c, p, t) {
     const run = p.g && Math.abs(p.vx) > 30, st = run ? t * 17 : 0, lk = run ? 1 : S(t * .9) * 1.5; c.save(); c.translate(p.x, p.y); c.fillStyle = rad(c, 0, -26, 4, 0, -26, 58, ['rgba(255,170,60,.42)', 'rgba(255,110,20,0)']); c.fillRect(-60, -86, 120, 120); oval(c, 0, 0, 16, 3, 'rgba(0,0,0,.35)'); c.scale(p.face * 1.12, 1.12); squash(c, p); c.rotate(run ? .08 : 0); const bob = run ? Math.abs(S(st)) * -2 : S(t * 3) * .5;
-    [[-6, 3.14], [6, 0]].forEach(([h, q]) => { const F = p.g ? [h + (run ? C(st + q) * -8 : 0), -3 - (run ? Math.max(0, S(st + q)) * 6 : 0)] : [h + (p.vy < 0 ? -3 : 4), -1]; limb(c, [[h * .8, -10], F, [F[0] + 4, F[1]]], 6, ['#8d6a62', '#41302f', '#160e0e']); }); c.translate(0, bob);
+    [[-6, 3.14], [6, 0]].forEach(([h, q]) => { const F = p.g ? [h + (run ? C(st + q) * -8 : 0), -3 - (run ? Math.max(0, S(st + q)) * 6 : 0)] : [h + (p.vy < 0 ? -3 : 4), -1]; limb(c, [[h * .8, -10], F, [F[0] + 4, F[1]]], 6, ['#fff0a0', '#ff8a1f', '#c9310a']); }); c.translate(0, bob);
     const fl = (w, h, st, k) => { const a = S(t * 11 + k) * 3, b = S(t * 14 + k * 2) * 3, l = run ? -7 : 0; c.fillStyle = lin(c, 0, -24, 0, -24 - h, st); c.fill(P2(`M${-w}-24C${-w - 3} ${-26 - h * .4} ${-w * .6 + l} ${-24 - h * .55} ${-w * .55 + l + a} ${-24 - h * .82}C${-w * .15} ${-24 - h * .62} ${-w * .2 + l} ${-24 - h * .8} ${l + b} ${-26 - h}C${w * .35} ${-24 - h * .72} ${w * .3} ${-24 - h * .5} ${w * .6 + a * .4} ${-24 - h * .66}C${w + 2} ${-24 - h * .4} ${w + 3} ${-26 - h * .2} ${w}-24Z`)); }; fl(16, 36, ['#ff7a1a', '#f2430f', 'rgba(200,30,0,.55)'], 0); fl(11, 27, ['#ffd23f', '#ff9a1f', '#ff6a10'], 1); fl(6.5, 17, ['#ffffff', '#fff3a8', '#ffd23f'], 2);
-    limb(c, [[-13, -17], [-19, run ? -14 + C(st) * 5 : p.g ? -9 : -24]], 5.5, ['#8d6a62', '#41302f', '#160e0e']); const b = P2('M-15-7L-18-19L-12-29L-2-32L9-31L17-22L15-8L6-3L-7-3Z'); c.fillStyle = rad(c, -6, -26, 1, 0, -16, 25, ['#8a7370', '#4b3a3b', '#1a1112']); c.fill(b); inside(c, b, () => { poly(c, [[-12, -29], [-2, -32], [-4, -24], [-16, -20]], 'rgba(255,255,255,.13)'); poly(c, [[9, -31], [17, -22], [15, -8], [9, -12]], 'rgba(0,0,0,.25)'); const g = .65 + S(t * 4) * .35; c.globalAlpha = g; ['M-17-14L-10-10L-8-4', 'M-10-10L-3-9', 'M15-12L9-7L10-2', 'M-12-28L-9-24'].forEach(d => { curve(c, d, '#ff5a14', 3); curve(c, d, '#ffe07a', 1.1); }); c.globalAlpha = 1; });
-    const o = blink(t, 1); toy(c, -5, -19, o, '#b3400c', lk); toy(c, 6, -19, o, '#b3400c', lk); curve(c, 'M-11-28L-3-26.5M3-26.5L11-28', '#140b0b', 2.2); shape(c, p.g ? 'M0-11Q4-9 9-11Q7-5 4-5Q1-5 0-11Z' : 'M1-11Q4-13 8-11Q9-4 4-4Q0-4 1-11Z', '#ffb03a'); limb(c, [[15, -13], [21, run ? -14 - C(st) * 5 : p.g ? -9 : -25]], 5.5, ['#8d6a62', '#41302f', '#160e0e']);
+    limb(c, [[-13, -17], [-19, run ? -14 + C(st) * 5 : p.g ? -9 : -24]], 5.5, ['#fff0a0', '#ff8a1f', '#c9310a']); const w = S(t * 6) * 1.1, b = P2(`M${-17 - w}-22C${-20 - w}-10-11-2 0-2C11-2 ${20 + w}-10 ${17 + w}-22C${15 + w}-32 8-36 0-36C-8-36 ${-15 - w}-32 ${-17 - w}-22Z`); c.fillStyle = rad(c, 0, -10, 2, 0, -17, 25, ['#fffbd0', '#ffd23f', '#ff8a1a', '#ee3f0c']); c.fill(b);
+    inside(c, b, () => { [0, 1, 2].forEach(i => { const X = -10 + i * 10 + S(t * 5 + i * 2) * 2, H = 13 + S(t * 8 + i) * 3; shape(c, `M${X - 5}-1Q${X - 5} ${-H * .6} ${X + S(t * 9 + i) * 2} ${-H}Q${X + 5} ${-H * .5} ${X + 5}-1Z`, 'rgba(255,255,225,.5)'); }); }); curve(c, 'M-13-19Q-12-27-6-31', 'rgba(255,255,240,.75)', 2.6);
+    const o = blink(t, 1); toy(c, -5, -19, o, '#8a2a08', lk); toy(c, 6, -19, o, '#8a2a08', lk); curve(c, 'M-11-28L-3-26.5M3-26.5L11-28', '#7a1a04', 2.2); shape(c, p.g ? 'M0-11Q4-9 9-11Q7-5 4-5Q1-5 0-11Z' : 'M1-11Q4-13 8-11Q9-4 4-4Q0-4 1-11Z', '#8a1c06'); limb(c, [[15, -13], [21, run ? -14 - C(st) * 5 : p.g ? -9 : -25]], 5.5, ['#fff0a0', '#ff8a1f', '#c9310a']);
     for (let i = 0; i < 5; i++) { const k = (t * .8 + i * .2) % 1; c.globalAlpha = 1 - k; oval(c, S(i * 9 + t * 2) * 13 - (run ? k * 16 : 0), -36 - k * 32, 1.7 * (1 - k) + .4, 1.7 * (1 - k) + .4, '#ffd35a'); } c.globalAlpha = 1; c.restore();
   }
   function giot(c, p, t) {
@@ -229,5 +262,5 @@ const Art = (() => {
     const n = Math.min(7, 2 + (o.streak || 0)); for (let i = 0; i < n; i++) { box(c, 50, 95 - i * 4.4, 30, 5, 1, i % 2 ? '#6fae8c' : '#93c9a8'); box(c, 61, 95 - i * 4.4, 7, 5, 0, '#fff3cf'); }
     if (hp) for (let i = 0; i < 5; i++) { const k = (o.t * 1.1 + i * .2) % 1; c.globalAlpha = 1 - k; ball(c, -60 + i * 30, 40 - k * 85, 6 * Math.abs(C(k * 9 + i)) + 1.5, 6, ['#fff3b8', '#f7c02e', '#b67a08']); } c.globalAlpha = 1;
   }
-  return { otter, guest, handOpen, handGun, bug, cabbage, cactus, butterfly, bird, warrior, stone, student, than, giot };
+  return { otter, guest, handOpen, handGun, bug, cabbage, cactus, butterfly, bird, thrower, stone, student, than, giot };
 })();

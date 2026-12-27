@@ -1,4 +1,4 @@
-// GAME 4: THAN VÀ GIỌT (qua hang, gặp dấu ? phải trả lời)
+// GAME 4: LỬA VÀ NƯỚC (qua hang, gặp dấu ? phải trả lời)
 {
   const T = 40, OY = 20;
   // # đá, L dung nham, W nước, G bùn độc, a-f cổng ?, r/b đá quý, F/D cửa ra, 1/2 điểm xuất phát
@@ -77,17 +77,17 @@
     if (ps) { Art.than(c, ps[0], t); Art.giot(c, ps[1], t); if (act >= 0) mark(c, ps[act], act ? '#8bd6ff' : '#ff8a1f', t); } c.restore();
   }
   GAMES.push({
-    id: 'cave', name: 'Than và Giọt', tag: 'Gặp cổng dấu ? phải trả lời đúng mới đi tiếp', art: 'small',
-    rules: ['Đưa cả hai về đúng cửa của mình: Than vào cửa đỏ, Giọt vào cửa xanh. Có ba hang.', 'Gặp cổng dấu ? thì trả lời. Đúng cổng mới mở, sai phải trả lời câu khác.', 'Than đi được trên dung nham nhưng sợ nước. Giọt đi được trên nước nhưng sợ dung nham. Cả hai tránh bùn xanh lá.', 'Chạm bẫy thì quay về cổng vừa mở, không thua.'],
-    keys: 'Than: A, D, W. Giọt: mũi tên. Chơi một mình: phím nào cũng được, X đổi nhân vật.',
+    id: 'cave', name: 'Lửa và Nước', tag: 'Gặp cổng dấu ? phải trả lời đúng mới đi tiếp', art: 'small',
+    rules: ['Đưa cả hai về đúng cửa của mình: Lửa vào cửa đỏ, Nước vào cửa xanh. Có ba hang.', 'Gặp cổng dấu ? thì trả lời. Đúng cổng mới mở, sai phải trả lời câu khác.', 'Lửa đi được trên dung nham nhưng không được chạm hồ nước. Nước đi được trên hồ nước nhưng không được chạm dung nham. Cả hai tránh bùn xanh lá.', 'Chạm bẫy thì quay về cổng vừa mở, không thua.'],
+    keys: 'Lửa: A, D, W. Nước: mũi tên. Chơi một mình: phím nào cũng được, X đổi nhân vật.',
     modes: [['1', 'Một người, đổi nhân vật'], ['2', 'Hai người cùng máy']],
     poster(c) { const w = load(1); w.gates[0].ok = true; w.gates[0].open = 1; const a = mk(0, { x: 560, y: 420 }), b = mk(1, { x: 690, y: 460 }); a.g = false; b.vx = 50; draw(c, w, [a, b], 1.2); },
     start(g) {
       const two = g.opt.mode === '2'; let lv = 0, w = load(0), ps = [mk(0, w.start[0]), mk(1, w.start[1])], act = 0, falls = 0, gems = 0, t = 0, asking = false, moving = false, msg = 'Hang 1', msgT = 2, acc = 0;
-      const total = MAPS.join('').replace(/[^rb]/g, '').length, home0 = () => g.idle(two ? '<p><b>Than</b> dùng A, D, W. <b>Giọt</b> dùng phím mũi tên.</p><p>Tới cổng dấu ? câu hỏi sẽ hiện ở đây.</p>' : '<p>Đi bằng phím mũi tên hoặc A, D, W. Bấm <b>X</b> để đổi giữa Than và Giọt.</p><p>Tới cổng dấu ? câu hỏi sẽ hiện ở đây.</p>'); home0();
+      const total = MAPS.join('').replace(/[^rb]/g, '').length, home0 = () => g.idle(two ? '<p><b>Lửa</b> dùng A, D, W. <b>Nước</b> dùng phím mũi tên.</p><p>Tới cổng dấu ? câu hỏi sẽ hiện ở đây.</p>' : '<p>Đi bằng phím mũi tên hoặc A, D, W. Bấm <b>X</b> để đổi giữa Lửa và Nước.</p><p>Tới cổng dấu ? câu hỏi sẽ hiện ở đây.</p>'); home0();
       const swap = () => { act = 1 - act; tone(500, .08); }; g.key = k => { if (!two && (k === 'KeyX' || k === 'Tab')) swap(); };
       const pad = (n, a) => `<div class="pad"><b>${n}</b><button data-k="${a[0]}" aria-label="${n} sang trái">◀</button><button data-k="${a[1]}" aria-label="${n} sang phải">▶</button><button data-k="${a[2]}" aria-label="${n} nhảy">▲</button></div>`;
-      $('#pad').innerHTML = two ? pad('Than', ['KeyA', 'KeyD', 'KeyW']) + pad('Giọt', ['ArrowLeft', 'ArrowRight', 'ArrowUp']) : pad('Di chuyển', ['ArrowLeft', 'ArrowRight', 'ArrowUp']); $('#extra').innerHTML = two ? '' : '<button id="swap">Đổi nhân vật (X)</button>'; if (!two) $('#swap').onclick = e => { e.currentTarget.blur(); swap(); };
+      $('#pad').innerHTML = two ? pad('Lửa', ['KeyA', 'KeyD', 'KeyW']) + pad('Nước', ['ArrowLeft', 'ArrowRight', 'ArrowUp']) : pad('Di chuyển', ['ArrowLeft', 'ArrowRight', 'ArrowUp']); $('#extra').innerHTML = two ? '' : '<button id="swap">Đổi nhân vật (X)</button>'; if (!two) $('#swap').onclick = e => { e.currentTarget.blur(); swap(); };
       $('#pad').querySelectorAll('button').forEach(b => { const k = b.dataset.k, up = () => { g.keys[k] = false; }; b.onpointerdown = e => { e.preventDefault(); g.keys[k] = true; }; b.onpointerup = b.onpointerleave = b.onpointercancel = up; b.oncontextmenu = e => e.preventDefault(); });
       async function gate(q, who) { asking = true; const n = w.gates.indexOf(q) + 1; while (!q.ok) { const ok = await g.ask({ label: `Cổng ${n}/${w.gates.length}: trả lời để mở` }); if (g.dead) return; if (ok) { q.ok = true; tone(300, .4, 'triangle', .12, 0, 700); who.back = { x: q.x * T + 20, y: who.y }; } } g.keys = {}; asking = false; home0(); }
       const D = 1 / 120;
@@ -96,12 +96,12 @@
         acc = asking || g.frozen || g.over || moving ? 0 : Math.min(.1, acc + dt);
         while (acc >= D) { acc -= D; const K = g.keys;
           for (const p of ps) { const any = !two && act === p.i, a = p.i === 0; const L = any ? K.ArrowLeft || K.KeyA : two && (a ? K.KeyA : K.ArrowLeft), R = any ? K.ArrowRight || K.KeyD : two && (a ? K.KeyD : K.ArrowRight), J = any ? K.ArrowUp || K.KeyW || K.Space : two && (a ? K.KeyW : K.ArrowUp);
-            const was = p.g; if (step(w, p, L, R, J, D)) { falls++; Object.assign(p, { x: p.back.x, y: p.back.y, vx: 0, vy: 0, g: true }); sfx.bad(); msg = (a ? 'Than' : 'Giọt') + ' chạm bẫy, làm lại từ cổng gần nhất'; msgT = 1.8; } if (p.jumped) { p.jumped = false; sfx.jump(); }
+            const was = p.g; if (step(w, p, L, R, J, D)) { falls++; Object.assign(p, { x: p.back.x, y: p.back.y, vx: 0, vy: 0, g: true }); sfx.bad(); msg = (a ? 'Lửa' : 'Nước') + ' chạm bẫy, làm lại từ cổng gần nhất'; msgT = 1.8; } if (p.jumped) { p.jumped = false; sfx.jump(); }
             w.gates.forEach(q => { if (q.ok && p.g && Math.abs(p.x - q.x * T - 20) < 12 && p.y > q.y * T && p.y <= (q.y + q.h) * T) p.back = { x: q.x * T + 20, y: p.y }; });
             w.gems = w.gems.filter(q => { if (q.k === p.i && Math.hypot(q.x - p.x, q.y - p.y + 18) < 32) { gems++; sfx.gem(); return false; } return true; });
             const q = w.gates.find(q => !q.ok && Math.abs(p.x - q.x * T - 20) < 38 && p.y > q.y * T && p.y - 30 < (q.y + q.h) * T); if (q && !asking) { gate(q, p); acc = 0; break; } } 
         }
-        if (!moving && !g.over && [0, 1].every(k => Math.abs(ps[k].x - w.doors[k].x) < 20 && Math.abs(ps[k].y - w.doors[k].y - 60) < 6)) { moving = true; sfx.win(); msg = lv < 2 ? `Qua hang ${lv + 1}` : 'Ra khỏi hang'; msgT = 1.5; setTimeout(() => { if (g.dead) return; if (lv === 2) return g.finish({ win: true, title: 'Than và Giọt đã ra khỏi hang', lines: [`Nhặt ${gems}/${total} viên đá quý, chạm bẫy ${falls} lần.`], score: Math.max(50, 300 + gems * 20 - falls * 10) }); lv++; w = load(lv); ps = [mk(0, w.start[0]), mk(1, w.start[1])]; act = 0; moving = false; msg = 'Hang ' + (lv + 1); msgT = 2; }, 1500); }
+        if (!moving && !g.over && [0, 1].every(k => Math.abs(ps[k].x - w.doors[k].x) < 20 && Math.abs(ps[k].y - w.doors[k].y - 60) < 6)) { moving = true; sfx.win(); msg = lv < 2 ? `Qua hang ${lv + 1}` : 'Ra khỏi hang'; msgT = 1.5; setTimeout(() => { if (g.dead) return; if (lv === 2) return g.finish({ win: true, title: 'Lửa và Nước đã ra khỏi hang', lines: [`Nhặt ${gems}/${total} viên đá quý, chạm bẫy ${falls} lần.`], score: Math.max(50, 300 + gems * 20 - falls * 10) }); lv++; w = load(lv); ps = [mk(0, w.start[0]), mk(1, w.start[1])]; act = 0; moving = false; msg = 'Hang ' + (lv + 1); msgT = 2; }, 1500); }
         draw(c, w, ps, t, two ? -1 : act); if (msgT > 0) { c.font = '800 24px "Be Vietnam Pro",sans-serif'; const W = c.measureText(msg).width + 44; box(c, 480 - W / 2, 62, W, 48, 24, '#fff'); text(c, msg, 480, 87, 24, '#1d2433', 'center', 800); }
         g.hud([['Hang', lv + 1 + '/3'], ['Cổng', w.gates.filter(q => q.ok).length + '/' + w.gates.length], ['Đá quý', gems + '/' + total], ['Chạm bẫy', falls]]);
       }); g._cave = () => ({ w, ps, done: () => { ps[0].x = w.doors[0].x; ps[1].x = w.doors[1].x; ps.forEach((p, k) => p.y = w.doors[k].y + 60); } });

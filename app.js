@@ -1,4 +1,4 @@
-// TRANG CHỦ, HỘP THIẾT LẬP, NGÂN HÀNG CÂU HỎI
+// TRANG CHỦ, HỘP THIẾT LẬP
 function play(game, opt) {
   S?.end(); $('#hub').hidden = true; $('#play').hidden = false; $('#held').hidden = true; $('#pause').textContent = 'Tạm dừng'; $('#gname').textContent = game.name; $('#cv').style.touchAction = 'manipulation'; scrollTo(0, 0);
   S = new Session(game, opt); game.start(S);
@@ -26,15 +26,6 @@ $('#pause').onclick = e => { e.currentTarget.blur(); if (!S || S.over) return; S
 $('#full').onclick = async e => { e.currentTarget.blur(); try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { $('#full').hidden = true; } };
 const snd = () => { $('#snd').textContent = store.get('sound', true) ? 'Tắt tiếng' : 'Bật tiếng'; }; $('#snd').onclick = e => { e.currentTarget.blur(); store.set('sound', !store.get('sound', true)); snd(); }; snd();
 
-const center = $('#center'), paste = $('#paste'), msg = $('#msg');
-const brand = () => { $('#cname').textContent = center.value; $('#cname').hidden = !center.value.trim(); };
-center.value = store.get('center', ''); center.oninput = () => { store.set('center', center.value); brand(); }; brand();
-paste.placeholder = 'V1|A place where you borrow books is a ______.|library|bookshop|museum|bakery|Library: thư viện. Bookshop là hiệu sách.'; paste.value = store.get('draft', store.get('custom', '')); paste.oninput = () => store.set('draft', paste.value);
-$('#only').checked = store.get('only', false); $('#only').onchange = e => { store.set('only', e.target.checked); list(); };
-$('#save').onclick = () => { const t = paste.value.replace(/\t/g, '|'), r = parseBank(t); custom = r.ok; store.set('custom', t); store.set('draft', t); paste.value = t; list(); msg.textContent = `Đã lưu ${r.ok.length} câu hỏi riêng.` + (r.bad.length ? ` Bỏ qua dòng ${r.bad.join(', ')} vì thiếu cột, sai mã hoặc trùng đáp án.` : ''); };
-$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(bank().map(q => [q.t + q.l, q.q, ...q.a, q.e].join('|')).join('\n')); msg.textContent = 'Đã copy toàn bộ ngân hàng.'; } catch { msg.textContent = 'Trình duyệt chặn copy ở đây.'; } };
-$('#ft').innerHTML = options(TO); $('#fl').innerHTML = options(LO); $('#ft').onchange = $('#fl').onchange = () => list();
-function list() { const t = $('#ft').value, l = +$('#fl').value, a = bank(), r = a.filter(q => (!t || q.t === t) && (!l || q.l === l)); $('#cnt').textContent = `${r.length} câu trong ngân hàng`; $('#list').innerHTML = r.map(q => `<article><small>${TOPIC[q.t]} · ${LEVEL[q.l]}</small><p>${esc(q.q)}</p><p><em>${esc(q.a[0])}</em></p></article>`).join('') || '<p>Chưa có câu nào ở mục này.</p>'; }
-list(); tiles(); document.fonts?.ready.then(() => { if (!S) document.querySelectorAll('.tile').forEach(b => poster(b.firstChild, GAMES[b.dataset.i])); });
+tiles(); document.fonts?.ready.then(() => { if (!S) document.querySelectorAll('.tile').forEach(b => poster(b.firstChild, GAMES[b.dataset.i])); });
 addEventListener('sprite', () => { if (S) return; const t = document.querySelector('.tile'); if (t) poster(t.firstChild, GAMES[0]); });
 addEventListener('resize', () => { if (!S) document.querySelectorAll('.tile').forEach(b => poster(b.firstChild, GAMES[b.dataset.i])); });
