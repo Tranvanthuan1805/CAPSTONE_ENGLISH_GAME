@@ -16,7 +16,7 @@ Năm game ôn IELTS chạy trên trình duyệt, dùng chung một ngân hàng c
 - `sheet-reader.js`: đọc .xlsx, .csv, .tsv và nhận diện cột ngay trên trình duyệt
 - `core.js`: khung chung (hỏi đáp, âm thanh, điểm, kết quả)
 - `sprites.js`: nhân vật và con vật
-- `img/`: ảnh khách mua hàng trong Ca thu ngân
+- `img/`: ảnh khách mua hàng (Ca thu ngân) và cậu học sinh (15 bậc tới Band 9)
 - `questions.js`: ngân hàng câu hỏi
 
 ## Chạy trên máy

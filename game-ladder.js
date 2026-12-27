@@ -12,7 +12,7 @@
     // cúp ở bậc 9.0
     const tx = SX(14) + 16, ty = SY(14); if (s.at < 15) { c.save(); c.translate(tx, ty); arc(c, -22, -52, 13, 1.2, 5, '#d9971c', 6); arc(c, 22, -52, 13, -1.9, 1.9, '#d9971c', 6); shape(c, 'M-24-74H24Q24-30 0-26Q-24-30-24-74Z', '#ffcf45'); shape(c, 'M6-74H24Q24-30 0-26Q12-40 6-74Z', '#e5a526'); box(c, -5, -28, 10, 16, 0, '#d9971c'); box(c, -19, -13, 38, 13, 3, '#8a4b12'); c.restore(); }
     const p = s.pos, i0 = Math.floor(p), k = p - i0, X = i => i < 0 ? 28 : SX(i), Y = i => i < 0 ? 512 : SY(i), x = X(i0) + (X(Math.min(14, i0 + 1)) - X(i0)) * k, y = Y(i0) + (Y(Math.min(14, i0 + 1)) - Y(i0)) * k - Math.sin(k * 3.14) * 34;
-    c.save(); c.translate(x, y + (s.fall || 0)); if (s.fall) c.rotate(s.fall / 200); Art.student(c, { t: s.t, step: k, move: k > .01, win: s.at >= 15 && k < .01, fall: s.fall, worry: s.worry }); c.restore();
+    c.save(); c.translate(x, y + (s.fall || 0)); if (s.fall) c.rotate(s.fall / 200); const z = clamp((y - 8) / 98, .95, 1.5); c.scale(z, z); Art.student(c, { t: s.t, step: k, move: k > .01, win: s.at >= 15 && k < .01, fall: s.fall, worry: s.worry }); c.restore();
     s.fx.forEach(f => box(c, f.x, f.y, 9, 14, 2, f.c));
   }
   const fresh = () => ({ t: 0, at: 0, pos: -1, fall: 0, fx: [] });

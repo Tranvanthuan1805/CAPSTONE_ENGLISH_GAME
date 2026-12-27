@@ -11,16 +11,16 @@
   function durian(c, x, y, r) { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; poly(c, [[x + Math.cos(a) * r * 1.35, y + Math.sin(a) * r * 1.35], [x + Math.cos(a + .3) * r, y + Math.sin(a + .3) * r], [x + Math.cos(a - .3) * r, y + Math.sin(a - .3) * r]], '#7c8f1e'); } oval(c, x, y, r, r, '#a5b82e'); oval(c, x - r * .3, y - r * .3, r * .4, r * .4, '#c9d95a'); }
   function draw(c, s) {
     garden(c, s.t); s.veg.forEach((v, i) => Art.cabbage(c, 48, LY[i], v, s.t)); LY.forEach((y, i) => Art.cactus(c, 128, y, s.lane === i, s.kick[i], s.t));
-    s.bugs.slice().sort((a, b) => a.y - b.y).forEach(b => { Art.bug(c, b, s.t); const m = KIND[b.k].hp; if (b.hp < m) { box(c, b.x - 24, b.y - 50, 48, 7, 3, 'rgba(0,0,0,.4)'); box(c, b.x - 23, b.y - 49, 46 * Math.max(0, b.hp) / m, 5, 2, '#ffe066'); } }); s.shots.forEach(p => { p.big ? durian(c, p.x, p.y - 12, 24) : (oval(c, p.x, p.y - 12, 11, 8, '#5b2d0e'), oval(c, p.x - 2, p.y - 14, 6, 4, '#c97b3b')); });
+    s.bugs.slice().sort((a, b) => a.y - b.y).forEach(b => { Art.bug(c, b, s.t); const m = KIND[b.k].hp; if (b.hp < m) { const h = b.k === 'oc' ? 90 : 66; box(c, b.x - 24, b.y - h, 48, 7, 3, 'rgba(0,0,0,.4)'); box(c, b.x - 23, b.y - h + 1, 46 * Math.max(0, b.hp) / m, 5, 2, '#ffe066'); } }); s.shots.forEach(p => { p.big ? durian(c, p.x, p.y - 12, 24) : (oval(c, p.x, p.y - 12, 11, 8, '#5b2d0e'), oval(c, p.x - 2, p.y - 14, 6, 4, '#c97b3b')); });
     [['#ff9a2b', '#ffe08a', 0], ['#4aa3ff', '#d5efff', 4]].forEach(([a, b, k]) => Art.butterfly(c, 560 + Math.sin(s.t * .31 + k) * 330, 92 + Math.sin(s.t * 1.3 + k) * 26, s.t + k, a, b));
     s.fx.forEach(f => { c.globalAlpha = clamp(f.l * 2, 0, 1); oval(c, f.x, f.y, f.r, f.r, f.c); c.globalAlpha = 1; });
   }
   const fresh = () => ({ t: 0, veg: [1, 1, 1, 1], lane: 1, kick: [0, 0, 0, 0], bugs: [], shots: [], fx: [] });
   GAMES.push({
     id: 'garden', name: 'Giữ vườn', tag: 'Trả lời đúng để nạp đạn hạt giống', art: 'big',
-    rules: ['Mỗi câu đúng nạp 4 hạt giống cho cả bốn cây xương rồng.', 'Chạm vào một luống để bắn. Kiến cần 1 hạt, bọ cánh cứng 2 hạt, ốc sên 5 hạt.', 'Ba câu đúng liên tiếp được một quả sầu riêng, lăn dọc luống và quét sạch sâu bọ.', 'Sâu bọ ăn hết bốn cây bắp cải là thua. Qua ba đợt là thắng.'],
+    rules: ['Mỗi câu đúng nạp 4 hạt giống cho cả bốn cây xương rồng.', 'Chạm vào một luống để bắn. Ma nhí đi nhanh, cần 1 hạt. Quái bí ngô cần 2 hạt. Xác ướp đi chậm, cần 5 hạt.', 'Ba câu đúng liên tiếp được một quả sầu riêng, lăn dọc luống và quét sạch quái.', 'Quái ăn hết bốn cây bắp cải là thua. Qua ba đợt là thắng.'],
     keys: 'Phím 1–4 trả lời. Mũi tên lên/xuống chọn luống, Space bắn, S thả sầu riêng.',
-    modes: [['0.7', 'Sâu đi chậm'], ['1', 'Tốc độ vừa'], ['1.35', 'Sâu đi nhanh']],
+    modes: [['0.7', 'Quái đi chậm'], ['1', 'Tốc độ vừa'], ['1.35', 'Quái đi nhanh']],
     poster(c) { const s = fresh(); s.t = 1; s.lane = 2; s.bugs = [['bo', 560, 0], ['kien', 430, 1], ['oc', 700, 1], ['bo', 640, 2], ['bo', 850, 2], ['kien', 760, 3], ['oc', 520, 3]].map(([k, x, l], i) => ({ k, x, y: LY[l], hp: KIND[k].hp, id: i })); s.shots = [{ x: 260, y: LY[2] }, { x: 350, y: LY[2] }, { x: 300, y: LY[0], big: 1 }]; draw(c, s); },
     start(g) {
       const s = fresh(), sp = +g.opt.mode, WAVES = [7, 9, 12]; let ammo = 4, bombs = 0, wave = 0, left = WAVES[0], next = 1, kills = 0, id = 0, note = 'Đợt 1', noteT = 2.5;
@@ -34,7 +34,7 @@
       g.on(g.cv, 'pointerdown', e => { const p = g.pt(e), l = clamp(Math.floor((p.y - 124) / 96), 0, 3); s.lane = l; shoot(); });
       g.key = k => { if (k === 'ArrowUp') s.lane = Math.max(0, s.lane - 1); if (k === 'ArrowDown') s.lane = Math.min(3, s.lane + 1); if (k === 'Space') shoot(); if (k === 'KeyS') shoot(true); };
       const puff = (x, y, col, n = 7) => { for (let i = 0; i < n; i++) s.fx.push({ x, y, r: rnd(3, 9), c: col, l: rnd(.3, .7), vx: rnd(-120, 120), vy: rnd(-140, 30) }); };
-      const end = win => g.finish({ win, title: win ? 'Khu vườn an toàn' : 'Vườn bị ăn mất rồi', lines: [`Hạ ${kills} con sâu bọ, còn ${s.veg.filter(Boolean).length}/4 cây bắp cải, tới đợt ${wave + 1}/3.`], score: kills * 10 + s.veg.filter(Boolean).length * 50 * (win ? 1 : 0) });
+      const end = win => g.finish({ win, title: win ? 'Khu vườn an toàn' : 'Vườn bị ăn mất rồi', lines: [`Hạ ${kills} con quái, còn ${s.veg.filter(Boolean).length}/4 cây bắp cải, tới đợt ${wave + 1}/3.`], score: kills * 10 + s.veg.filter(Boolean).length * 50 * (win ? 1 : 0) });
       g.loop((dt, c) => {
         s.t += dt; if (!g.frozen) {
           next -= dt; noteT -= dt; s.kick = s.kick.map(k => Math.max(0, k - dt * 6));
