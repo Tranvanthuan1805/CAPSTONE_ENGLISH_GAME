@@ -27,5 +27,5 @@ $('#full').onclick = async e => { e.currentTarget.blur(); try { document.fullscr
 const snd = () => { $('#snd').textContent = store.get('sound', true) ? 'Tắt tiếng' : 'Bật tiếng'; }; $('#snd').onclick = e => { e.currentTarget.blur(); store.set('sound', !store.get('sound', true)); snd(); }; snd();
 
 tiles(); document.fonts?.ready.then(() => { if (!S) document.querySelectorAll('.tile').forEach(b => poster(b.firstChild, GAMES[b.dataset.i])); });
-addEventListener('sprite', () => { if (S) return; document.querySelectorAll('.tile').forEach(b => { if (/cashier|ladder/.test(GAMES[b.dataset.i].id)) poster(b.firstChild, GAMES[b.dataset.i]); }); });
+addEventListener('sprite', () => { if (S) return; document.querySelectorAll('.tile').forEach(b => { if (/cashier|ladder|racing/.test(GAMES[b.dataset.i].id)) poster(b.firstChild, GAMES[b.dataset.i]); }); });
 addEventListener('resize', () => { if (!S) document.querySelectorAll('.tile').forEach(b => poster(b.firstChild, GAMES[b.dataset.i])); });

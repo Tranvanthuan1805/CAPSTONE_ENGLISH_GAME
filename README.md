@@ -1,6 +1,6 @@
 # Phòng game IELTS
 
-Năm game ôn IELTS chạy trên trình duyệt, dùng chung một ngân hàng câu hỏi. HTML, CSS và JavaScript thuần, không cần cài đặt hay build.
+Sáu game ôn IELTS chạy trên trình duyệt, dùng chung một ngân hàng câu hỏi. HTML, CSS và JavaScript thuần, không cần cài đặt hay build.
 
 | Game | File |
 |---|---|
@@ -9,6 +9,7 @@ Năm game ôn IELTS chạy trên trình duyệt, dùng chung một ngân hàng c
 | Đại chiến ném đá | `game-rocks.js` |
 | Lửa và Nước | `game-cave.js` |
 | 15 bậc tới Band 9 | `game-ladder.js` |
+| Đua xe công thức (3D) | `game-racing.js`, `racing-models.js` |
 
 - `index.html`: giao diện
 - `app.js`: trang chủ, hộp thiết lập
@@ -16,8 +17,9 @@ Năm game ôn IELTS chạy trên trình duyệt, dùng chung một ngân hàng c
 - `sheet-reader.js`: đọc .xlsx, .csv, .tsv và nhận diện cột ngay trên trình duyệt
 - `core.js`: khung chung (hỏi đáp, âm thanh, điểm, kết quả)
 - `sprites.js`: nhân vật và con vật
-- `img/`: ảnh khách mua hàng (Ca thu ngân) và cậu học sinh (15 bậc tới Band 9)
+- `img/`: ảnh khách mua hàng (Ca thu ngân), cậu học sinh (15 bậc tới Band 9), ảnh bìa đua xe
 - `questions.js`: ngân hàng câu hỏi
+- `three.min.js`: thư viện 3D three.js r149 (giấy phép MIT), chỉ tải khi mở game đua xe
 
 ## Chạy trên máy
 
