@@ -11,7 +11,7 @@
     for (let i = 0; i < 15; i++) text(c, RUNG[i], SX(i), SY(i) + 18, i === 14 ? 19 : 17, i < s.at || SAFE.includes(i) ? '#4d0a1e' : '#fff', 'center', 800);
     // cúp ở bậc 9.0
     const tx = SX(14) + 16, ty = SY(14); if (s.at < 15) { c.save(); c.translate(tx, ty); arc(c, -22, -52, 13, 1.2, 5, '#d9971c', 6); arc(c, 22, -52, 13, -1.9, 1.9, '#d9971c', 6); shape(c, 'M-24-74H24Q24-30 0-26Q-24-30-24-74Z', '#ffcf45'); shape(c, 'M6-74H24Q24-30 0-26Q12-40 6-74Z', '#e5a526'); box(c, -5, -28, 10, 16, 0, '#d9971c'); box(c, -19, -13, 38, 13, 3, '#8a4b12'); c.restore(); }
-    const p = s.pos, i0 = Math.floor(p), k = p - i0, X = i => i < 0 ? 28 : SX(i), Y = i => i < 0 ? 512 : SY(i), x = X(i0) + (X(Math.min(14, i0 + 1)) - X(i0)) * k, y = Y(i0) + (Y(Math.min(14, i0 + 1)) - Y(i0)) * k - Math.sin(k * 3.14) * 34;
+    const p = s.pos, i0 = Math.floor(p), k = p - i0, X = i => i < 0 ? 40 : SX(i), Y = i => i < 0 ? 512 : SY(i), x = X(i0) + (X(Math.min(14, i0 + 1)) - X(i0)) * k, y = Y(i0) + (Y(Math.min(14, i0 + 1)) - Y(i0)) * k - Math.sin(k * 3.14) * 34;
     c.save(); c.translate(x, y + (s.fall || 0)); if (s.fall) c.rotate(s.fall / 200); const z = clamp((y - 8) / 98, .95, 1.5); c.scale(z, z); Art.student(c, { t: s.t, step: k, move: k > .01, win: s.at >= 15 && k < .01, fall: s.fall, worry: s.worry }); c.restore();
     s.fx.forEach(f => box(c, f.x, f.y, 9, 14, 2, f.c));
   }
@@ -24,7 +24,7 @@
     poster(c) { const s = fresh(); s.t = 1; s.at = 7; s.pos = 6; draw(c, s); },
     async start(g) {
       const s = fresh(), life = { half: 1, crowd: 1, call: 1 }; let goal = -1, quit = false, fallV = 0;
-      $('#extra').innerHTML = '<button data-l="half">50:50</button><button data-l="crowd">Hỏi khán giả</button><button data-l="call">Gọi chuyên gia</button><button id="stop" class="alt">Dừng cuộc chơi</button>'; const bs = [...$('#extra').querySelectorAll('[data-l]')], stop = $('#stop');
+      $('#extra').innerHTML = '<button data-l="half" class="nw">50:50</button><button data-l="crowd">Hỏi khán giả</button><button data-l="call">Gọi chuyên gia</button><button id="stop" class="alt">Dừng cuộc chơi</button>'; const bs = [...$('#extra').querySelectorAll('[data-l]')], stop = $('#stop');
       const help = k => { const q = g.cur; if (!q || q.done || !life[k] || g.hold) return; life[k] = 0; bs.find(b => b.dataset.l === k).disabled = true; const B = g.btns(), okI = q.opts.findIndex(o => o.ok), live = B.map((_, i) => i).filter(i => !B[i].disabled); tone(700, .15);
         if (k === 'half') { shuffle(live.filter(i => i !== okI)).slice(0, Math.max(0, live.length - 2)).forEach(i => { B[i].disabled = true; B[i].classList.add('gone'); B[i].classList.remove('sel'); }); if (q.sel >= 0 && B[q.sel].disabled) { q.sel = -1; $('#after').innerHTML = ''; } }
         if (k === 'crowd') { const top = Math.round(rnd(46, 78) - s.at * 1.4); let rest = 100 - top; const o = live.filter(i => i !== okI), v = {}; o.forEach((i, n) => { v[i] = n === o.length - 1 ? rest : Math.round(rest * rnd(.2, .6)); rest -= v[i]; }); v[okI] = top; live.forEach(i => { B[i].insertAdjacentHTML('beforeend', `<em>${v[i]}%</em>`); B[i].style.setProperty('--v', v[i] + '%'); B[i].classList.add('poll'); }); }

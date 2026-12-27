@@ -8,6 +8,7 @@ const Sheet = (() => {
   // ---- .xlsx là file zip chứa XML ----
   async function unzip(buf) {
     const v = new DataView(buf), u8 = new Uint8Array(buf), out = {}; let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (typeof DecompressionStream === 'undefined') throw Error('Trình duyệt này đời cũ, chưa đọc được .xlsx. Lưu file thành .csv rồi thả lại, hoặc cập nhật trình duyệt.');
     if (e < 0) throw Error('File .xlsx bị hỏng hoặc có đặt mật khẩu.');
     let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), dec = new TextDecoder();
     for (let i = 0; i < n; i++) { const m = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), full = v.getUint32(p + 24, true), a = v.getUint16(p + 28, true), b = v.getUint16(p + 30, true), c = v.getUint16(p + 32, true), at = v.getUint32(p + 42, true); out[dec.decode(u8.subarray(p + 46, p + 46 + a))] = { m, size, full, at }; p += 46 + a + b + c; }

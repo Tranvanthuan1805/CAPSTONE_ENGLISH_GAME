@@ -38,3 +38,7 @@ Chữ đầu: V từ vựng, G ngữ pháp, P paraphrase, R reading. Số: 1 ban
 ## Triển khai lên Vercel
 
 Import repo, Framework Preset chọn **Other**, để trống Build Command và Output Directory.
+
+## Hiển thị trên các thiết bị
+
+Khung chơi luôn vừa một màn hình, có ba bố cục: xếp dọc (điện thoại dọc, máy tính bảng dọc), hai cột (máy tính, máy tính bảng ngang) và ngang thấp (điện thoại xoay ngang). Máy cảm ứng có nút lái trên màn hình; máy tính dùng bàn phím. Cỡ đã thử: từ 280x653 tới 1920x1080.

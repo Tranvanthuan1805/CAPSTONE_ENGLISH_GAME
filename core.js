@@ -6,6 +6,17 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const store = { get(k, d) { try { const v = localStorage.getItem('ielts5.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('ielts5.' + k, JSON.stringify(v)); } catch {} } };
 const TOPIC = { V: 'Từ vựng', G: 'Ngữ pháp', P: 'Paraphrase', R: 'Reading' }, LEVEL = { 1: 'Band 4–5', 2: 'Band 5.5–6.5', 3: 'Band 7+' };
 const GAMES = [];
+// trình duyệt đời cũ chưa có roundRect
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { const q = [].concat(r); while (q.length < 4) q.push(q[q.length === 3 ? 1 : 0]); const [a, b, c, d] = q.map(v => Math.max(0, Math.min(v || 0, w / 2, h / 2))); this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath(); };
+// máy cảm ứng: hiện nút lái trên màn hình; máy tính có màn cảm ứng thì bật khi chạm lần đầu
+const root = document.documentElement; if (matchMedia('(pointer:coarse)').matches) root.classList.add('touch'); addEventListener('pointerdown', e => { if (e.pointerType === 'touch') root.classList.add('touch'); }, true);
+const LOW = matchMedia('(max-height:560px) and (orientation:landscape)');
+const mode = (name, on) => $('#play').classList.toggle(name, on);
+const ICON = Object.fromEntries(Object.entries({ left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', up: 'M5 15l7-7 7 7', swap: 'M4 8h13l-4-4M20 16H7l4 4', on: 'M4 10v4h4l5 4V6L8 10zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11', off: 'M4 10v4h4l5 4V6L8 10zM17 9.500l5 5M22 9.500l-5 5', pause: 'M8 5v14M16 5v14', play: 'M8 5l11 7-11 7z', full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', quit: 'M6 6l12 12M18 6L6 18' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`]));
+// nút giữ trên màn hình cảm ứng: groups = [[nhãn, [[mã phím, nội dung, tên đọc], ...]], ...]
+function touchPad(g, groups) { $('#pad').innerHTML = groups.map(([n, l]) => `<div class="g">${n ? `<i>${n}</i>` : ''}${l.map(([k, s, a]) => `<button data-k="${k}" class="${k === 'Nitro' ? 'nosb' : ''}" aria-label="${a}">${s}</button>`).join('')}</div>`).join(''); $('#pad').querySelectorAll('button').forEach(b => { const k = b.dataset.k, up = () => { g.keys[k] = false; }; b.onpointerdown = e => { e.preventDefault(); if (g.hold) return; g.keys[k] = true; g.tap?.(k); }; b.onpointerup = b.onpointerleave = b.onpointercancel = up; b.oncontextmenu = e => e.preventDefault(); }); }
+// chừa chỗ cho hàng nút dưới khung hình khi tính cỡ khung
+const under = () => { const f = e => { const s = getComputedStyle(e); return s.display === 'none' || s.position === 'absolute' ? 0 : e.offsetHeight; }; $('#play').style.setProperty('--under', f($('#extra')) + f($('#pad')) + 'px'); };
 
 function parseBank(text) {
   const ok = [], bad = [];
@@ -57,7 +68,7 @@ let S = null;
 class Session {
   constructor(game, opt) {
     Object.assign(this, { game, opt, log: [], used: new Set(), dead: false, paused: false, hold: false, cur: null, streak: 0, keys: {}, W: 960, H: 540 });
-    this.cv = $('#cv'); this.hudKey = ''; this.idle(''); $('#pad').innerHTML = ''; $('#result').hidden = true; $('#extra').innerHTML = '';
+    this.cv = $('#cv'); this.hudKey = ''; $('#hud').innerHTML = ''; $('#extra').className = ''; mode('wide', !!game.wide); mode('row', game.wide === 'row'); this.idle(''); $('#pad').innerHTML = ''; $('#result').hidden = true; $('#extra').innerHTML = '';
   }
   get frozen() { return this.paused || this.hold; }
   loop(fn) {
@@ -65,7 +76,7 @@ class Session {
     const step = now => {
       if (this.dead) return;
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      const c = fit(this.cv, this.W, this.H);
+      under(); const c = fit(this.cv, this.W, this.H);
       if (!this.hold) this.tick(dt);
       fn(this.hold ? 0 : dt, c); requestAnimationFrame(step);
     };
@@ -77,7 +88,7 @@ class Session {
     if (q.left <= 0) this.answer(-1);
   }
   hud(items) { const k = JSON.stringify(items); if (k === this.hudKey) return; this.hudKey = k; $('#hud').innerHTML = items.map(([l, v]) => `<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join(''); }
-  idle(html) { this.cur = null; $('#q').innerHTML = html ? `<div class="idle">${html}</div>` : ''; }
+  idle(html) { this.cur = null; mode('asking', false); mode('choosing', false); $('#q').innerHTML = html ? `<div class="idle">${html}</div>` : ''; }
   pick(level) {
     const all = bank(), t = this.opt.topic, l = level || +this.opt.level;
     let pool = all.filter(q => (!t || q.t === t) && (!l || q.l === l));
@@ -90,12 +101,12 @@ class Session {
     const src = this.pick(o.level), opts = shuffle(src.a.map((x, i) => ({ x, ok: i === 0 })));
     const T = o.time ?? +this.opt.time;
     return new Promise(res => {
-      this.cur = { src, opts, res, o, time: T, left: T, done: false, sel: -1 };
+      this.cur = { src, opts, res, o, time: T, left: T, done: false, sel: -1 }; mode('choosing', false); mode('asking', true); const short = opts.every(p => p.x.length < 19);
       $('#q').innerHTML = `<p class="who">${esc(o.label || '')}<small>${TOPIC[src.t]} · ${LEVEL[src.l]}</small></p>
         <div id="timer" ${T ? '' : 'hidden'}><i></i></div><h2>${esc(src.q).replace(/_{3,}/g, '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>')}</h2>
-        <div class="opts">${opts.map((p, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(p.x)}</span></button>`).join('')}</div><div id="after" aria-live="polite"></div>`;
+        <div class="opts${short ? ' short' : ''}">${opts.map((p, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(p.x)}</span></button>`).join('')}</div><div id="after" aria-live="polite"></div>`;
       $('#q').querySelectorAll('.opts button').forEach(b => b.onclick = () => { b.blur(); this.choose(+b.dataset.i); });
-      o.ready?.(this.cur);
+      $('#q').scrollTop = 0; o.ready?.(this.cur);
     });
   }
   btns() { return [...document.querySelectorAll('#q .opts button')]; }
@@ -103,7 +114,7 @@ class Session {
     const q = this.cur; if (!q || q.done || this.hold || !this.btns()[i] || this.btns()[i].disabled) return;
     if (!q.o.confirm) return this.answer(i);
     q.sel = i; this.btns().forEach((b, j) => b.classList.toggle('sel', j === i));
-    $('#after').innerHTML = '<button class="go" id="lock">Chốt đáp án</button>'; $('#lock').onclick = () => this.answer(i);
+    $('#after').innerHTML = '<button class="go" id="lock">Chốt đáp án</button>'; $('#lock').onclick = () => this.answer(i); $('#lock').scrollIntoView({ block: 'nearest' });
   }
   answer(i) {
     const q = this.cur; if (!q || q.done) return; q.done = true;

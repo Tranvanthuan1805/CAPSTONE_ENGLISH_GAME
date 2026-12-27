@@ -19,7 +19,7 @@
   GAMES.push({
     id: 'garden', name: 'Giữ vườn', tag: 'Trả lời đúng để nạp đạn hạt giống', art: 'big',
     rules: ['Mỗi câu đúng nạp 4 hạt giống cho cả bốn cây xương rồng.', 'Chạm vào một luống để bắn. Ma nhí đi nhanh, cần 1 hạt. Quái bí ngô cần 2 hạt. Xác ướp đi chậm, cần 5 hạt.', 'Ba câu đúng liên tiếp được một quả sầu riêng, lăn dọc luống và quét sạch quái.', 'Quái ăn hết bốn cây bắp cải là thua. Qua ba đợt là thắng.'],
-    keys: 'Phím 1–4 trả lời. Mũi tên lên/xuống chọn luống, Space bắn, S thả sầu riêng.',
+    touch: 'Chạm vào một luống để bắn. Nút Thả sầu riêng thả vào luống đang chọn.', keys: 'Phím 1–4 trả lời. Mũi tên lên/xuống chọn luống, Space bắn, S thả sầu riêng.',
     modes: [['0.7', 'Quái đi chậm'], ['1', 'Tốc độ vừa'], ['1.35', 'Quái đi nhanh']],
     poster(c) { const s = fresh(); s.t = 1; s.lane = 2; s.bugs = [['bo', 560, 0], ['kien', 430, 1], ['oc', 700, 1], ['bo', 640, 2], ['bo', 850, 2], ['kien', 760, 3], ['oc', 520, 3]].map(([k, x, l], i) => ({ k, x, y: LY[l], hp: KIND[k].hp, id: i })); s.shots = [{ x: 260, y: LY[2] }, { x: 350, y: LY[2] }, { x: 300, y: LY[0], big: 1 }]; draw(c, s); },
     start(g) {

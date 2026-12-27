@@ -22,7 +22,7 @@
   GAMES.push({
     id: 'rocks', name: 'Đại chiến ném đá', tag: 'Trả lời đúng mới được ném', art: 'small',
     rules: ['Hai bên thay phiên trả lời. Đúng thì được ném một viên đá, sai thì mất lượt.', 'Kéo trên màn hình ngược hướng muốn ném rồi thả tay, hoặc chỉnh góc và lực bằng thanh trượt.', 'Trúng thẳng trừ 34 máu, rơi gần trừ 18. Gió đổi sau mỗi lượt.'],
-    keys: 'Phím 1–4 trả lời. Mũi tên chỉnh góc và lực, Space ném.',
+    touch: 'Đặt ngón tay lên khung hình, kéo ngược hướng muốn ném rồi thả. Hoặc chỉnh hai thanh trượt rồi bấm Ném.', keys: 'Phím 1–4 trả lời. Mũi tên chỉnh góc và lực, Space ném.',
     modes: [['may', 'Một người, đấu với máy'], ['doi', 'Hai đội trong lớp']],
     poster(c) { const s = fresh(); s.t = 1; s.armed = true; s.hp = [100, 66]; s.wind = 22; s.pow = 62; draw(c, s); Art.stone(c, 520, 150, 20, .4); },
     async start(g) {
@@ -42,7 +42,7 @@
         if (s.armed && res) { const K = g.keys, d = 32 * dt; if (K.ArrowUp) s.ang = clamp(s.ang + d, 15, 80); if (K.ArrowDown) s.ang = clamp(s.ang - d, 15, 80); if (K.ArrowRight) s.pow = clamp(s.pow + d, 5, 100); if (K.ArrowLeft) s.pow = clamp(s.pow - d, 5, 100); if (K.ArrowUp || K.ArrowDown || K.ArrowLeft || K.ArrowRight) sync(); }
         if (sim) { sim.n += dt / .016; const i = Math.min(sim.path.length - 1, sim.n | 0); s.rock = sim.path[i]; if (i === sim.path.length - 1) { const r = sim.r; sim = null; r(); } }
         s.fx.forEach(f => { f.l -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 500 * dt; }); s.fx = s.fx.filter(f => f.l > 0); s.pop.forEach(p => { p.l -= dt; p.y -= 34 * dt; }); s.pop = s.pop.filter(p => p.l > 0);
-        draw(c, s); g.hud([[s.names[0], s.hp[0] + ' máu'], [s.names[1], s.hp[1] + ' máu'], ['Góc', Math.round(s.ang) + '°'], ['Lực', Math.round(s.pow)]]);
+        draw(c, s); g.hud([[s.names[0], s.hp[0]], [s.names[1], s.hp[1]], ['Góc', Math.round(s.ang) + '°'], ['Lực', Math.round(s.pow)], ['Gió', (s.wind > 0 ? '→ ' : '← ') + Math.abs(Math.round(s.wind / 4))]]);
       });
       while (s.hp[0] > 0 && s.hp[1] > 0) {
         s.wind = rnd(-36, 36); const me = s.turn, foe = 1 - me, bot = ai && me === 1; let ok;
