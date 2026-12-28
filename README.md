@@ -30,7 +30,7 @@ Mở `index.html`, hoặc chạy `npx serve .`
 Thêm dòng vào `questions.js`, đáp án đúng luôn viết đầu tiên, câu có 2 hoặc 3 lựa chọn thì để trống cột sai còn thừa:
 
 ```
-V2|Câu hỏi|Đáp án đúng|Sai 1|Sai 2|Sai 3|Giải thích
+V2|Câu hỏi|Đáp án đúng|Sai 1|Sai 2|Sai 3|Vì sao đúng|Vì sao sai 1|Vì sao sai 2|Vì sao sai 3
 ```
 
 Chữ đầu: V từ vựng, G ngữ pháp, P paraphrase, R reading. Số: 1 band 4–5, 2 band 5.5–6.5, 3 band 7+.

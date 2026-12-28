@@ -56,6 +56,8 @@ const Sheet = (() => {
   function role(h) {
     const s = plain(h); if (!s || s.length > 40 || /^(stt|no|id|tt|so thu tu|so cau)$|number/.test(s)) return null; let m;
     if (/^(ma|ma cau|ma cau hoi|code)$/.test(s)) return 'code';
+    if (/giai thich|vi sao|tai sao|ly do|loi giai|expla|reason|why/.test(s) && /sai|wrong|incorrect|nhieu|(?:^| )(?:[a-d]|[1-4])$/.test(s)) return 'why';
+    if (/^(?:vi sao|tai sao|ly do|why)/.test(s)) return 'exp';
     if (/sai|wrong|incorrect|distract|nhieu/.test(s)) return 'opt';
     if ((m = /^(?:dap an|lua chon|phuong an|option|choice|answer|pa|cau)? ?([a-d]|[1-4])$/.exec(s))) return 'opt';
     if (/giai thich|expla|ghi chu|note|reason|loi giai|huong dan/.test(s)) return 'exp';
@@ -66,14 +68,14 @@ const Sheet = (() => {
   }
   const isCode = v => /^[VGPR][123]$/i.test(v || '');
   function detect(rows) {
-    const map = { q: -1, ans: -1, opts: [], exp: -1, top: -1, lvl: -1, code: -1 }; let best = null;
+    const map = { q: -1, ans: -1, opts: [], why: [], exp: -1, top: -1, lvl: -1, code: -1 }; let best = null;
     rows.slice(0, 12).forEach((r, i) => { const a = r.map(role), n = a.filter(Boolean).length; if (a.includes('q') && n >= 2 && (a.includes('ans') || a.includes('opt')) && (!best || n > best.n)) best = { i, a, n }; });
-    if (best) { best.a.forEach((k, c) => { if (k === 'opt') { if (map.opts.length < 4) map.opts.push(c); } else if (k && map[k] < 0) map[k] = c; }); return { head: best.i, map }; }
+    if (best) { best.a.forEach((k, c) => { if (k === 'opt') { if (map.opts.length < 4) map.opts.push(c); } else if (k === 'why') { if (map.why.length < 4) map.why.push(c); } else if (k && map[k] < 0) map[k] = c; }); return { head: best.i, map }; }
     // không có tiêu đề: đoán theo nội dung
     const data = rows.filter(r => r.filter(Boolean).length > 1).slice(0, 60), w = Math.max(0, ...data.map(r => r.length)), col = c => data.map(r => r[c] || '').filter(Boolean), most = (c, f) => col(c).length > data.length * .6 && col(c).filter(f).length > col(c).length * .8, len = c => col(c).reduce((a, x) => a + x.length, 0) / (col(c).length || 1), C = Array.from({ length: w }, (_, i) => i);
     map.code = C.find(c => most(c, isCode)) ?? -1; const from = map.code + 1; map.q = C.find(c => c >= from && len(c) >= 14 && col(c).length > data.length * .6) ?? C.slice(from).sort((a, b) => len(b) - len(a))[0] ?? -1;
     const rest = C.filter(c => c > map.q), key = rest.find(c => most(c, x => /^\(?[a-d]\)?\.?$/i.test(x))) ?? -1; map.ans = key;
-    const o = rest.filter(c => c !== key); if (key < 0) { map.ans = o.shift() ?? -1; map.opts = o.splice(0, 3); } else map.opts = o.filter(c => c < key || o.length <= 5).slice(0, 4); map.exp = C.filter(c => c > Math.max(map.q, map.ans, ...map.opts))[0] ?? -1; return { head: -1, map };
+    const o = rest.filter(c => c !== key); if (key < 0) { map.ans = o.shift() ?? -1; map.opts = o.splice(0, 3); } else map.opts = o.filter(c => c < key || o.length <= 5).slice(0, 4); map.exp = C.filter(c => c > Math.max(map.q, map.ans, ...map.opts))[0] ?? -1; if (key < 0 && map.exp >= 0) map.why = C.filter(c => c > map.exp).slice(0, 3); return { head: -1, map };
   }
   function topic(v) { const s = plain(v); return !s ? '' : /^[vgpr]$/.test(s) ? s.toUpperCase() : /tu vung|vocab|word|collocat/.test(s) ? 'V' : /ngu phap|gramm/.test(s) ? 'G' : /paraphras|viet lai|dong nghia|synonym/.test(s) ? 'P' : /read|doc/.test(s) ? 'R' : ''; }
   function level(v) { const s = plain(v), n = parseFloat((String(v ?? '').replace(',', '.').match(/\d+(\.\d+)?/) || [])[0]); if (!s) return 0; if (/^a[12]|^b1|de|easy|co ban|basic|beginner/.test(s)) return 1; if (/^b2|trung binh|vua|medium|intermediate/.test(s)) return 2; if (/^c[12]|kho|hard|nang cao|advanced/.test(s)) return 3; if (!n) return 0; if (/^(muc |level )?[123]$/.test(s)) return n; return n < 5.5 ? 1 : n < 7 ? 2 : 3; }
@@ -90,7 +92,10 @@ const Sheet = (() => {
       const seen = new Set([low(right)]), a = [right], full = opts.filter(Boolean); let twin = 0; full.forEach(o => { if (low(o) === low(right)) { if (o !== right || twin++) return; return; } if (!seen.has(low(o))) { seen.add(low(o)); a.push(o); } });
       const c = isCode(code) ? code.toUpperCase() : '', t = c[0] || topic(at(map.top)), l = +c[1] || level(at(map.lvl)), safe = s => s.replace(/\|/g, '/');
       const err = !q ? 'Thiếu câu hỏi' : !ans ? 'Thiếu đáp án đúng' : !right ? `Đáp án "${ans.slice(0, 30)}" không khớp lựa chọn nào` : a.length < 2 ? 'Cần ít nhất 2 lựa chọn' : '';
-      out.push({ row: i + 1, q: safe(q), a: a.map(safe).slice(0, 4), e: safe(at(map.exp)), t: t || def.t, l: l || def.l, guess: !t || !l, err });
+      // lời giải của từng đáp án sai: theo đúng thứ tự cột lựa chọn, hoặc lần lượt theo các đáp án sai
+      const ws = (map.why || []).map(at), wrong = opts.filter(o => o && low(o) !== low(right)), w = a.slice(1, 4).map(o => safe(ws[ws.length === opts.length ? opts.indexOf(o) : wrong.indexOf(o)] || ''));
+      const whole = ws.length === opts.length && ws[opts.indexOf(right)]; // cột lời giải của chính đáp án đúng
+      out.push({ row: i + 1, q: safe(q), a: a.map(safe).slice(0, 4), e: safe(at(map.exp) || whole || ''), w, t: t || def.t, l: l || def.l, guess: !t || !l, err });
     });
     return out;
   }

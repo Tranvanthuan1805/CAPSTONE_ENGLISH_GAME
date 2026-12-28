@@ -23,11 +23,16 @@ function parseBank(text) {
   text.split('\n').forEach((line, i) => {
     if (!line.trim()) return;
     const p = line.split('|').map(s => s.trim()), m = /^([VGPR])([123])$/i.exec(p[0] || '');
-    const opts = p.slice(2, 6).filter((o, k) => o || !k); // 2 đến 4 lựa chọn
+    const keep = [2, 3, 4, 5].filter(k => p[k] || k === 2), opts = keep.map(k => p[k] || ''); // 2 đến 4 lựa chọn
     if (!m || p.length < 6 || !p[1] || !opts[0] || opts.length < 2 || new Set(opts).size < opts.length) return bad.push(i + 1);
-    ok.push({ t: m[1].toUpperCase(), l: +m[2], q: p[1], a: opts, e: p.slice(6).join('|') });
+    ok.push({ t: m[1].toUpperCase(), l: +m[2], q: p[1], a: opts, e: p[6] || '', w: keep.slice(1).map(k => p[k + 4] || '') });
   });
   return { ok, bad };
+}
+// lời giải sau khi trả lời: đáp án đúng, và đáp án đã chọn nếu chọn sai
+function explain(src, chose) {
+  const k = src.a.indexOf(chose), why = k > 0 && src.w?.[k - 1], part = (c, h, a, e) => `<div class="ex ${c}"><p><small>${h}:</small> <b>${esc(a)}</b>${e ? `<br>${esc(e)}` : ''}</p></div>`;
+  return (k > 0 ? part('no', 'Bạn chọn', chose, why || 'Đáp án này không đúng.') : '') + part('ok', k ? 'Đáp án đúng' : 'Vì sao đúng', src.a[0], src.e);
 }
 const BASE = parseBank(window.BANK_TEXT).ok;
 let custom = parseBank(store.get('custom', '')).ok;
@@ -125,10 +130,9 @@ class Session {
     ok ? sfx.good() : sfx.bad(); this.paused = true;
     let fin = false; const next = () => { if (fin || this.dead) return; fin = true; this.paused = false; this.next = null; q.res(ok); };
     this.next = next;
-    $('#after').innerHTML = `<p class="exp ${ok ? 'ok' : 'no'}"><b>${ok ? 'Chính xác.' : i < 0 ? 'Hết giờ.' : 'Chưa đúng.'}</b> ${esc(q.src.e)}</p><button class="go" id="next">Tiếp tục</button>`;
+    $('#after').innerHTML = `<p class="exp ${ok ? 'ok' : 'no'}"><b>${ok ? 'Chính xác' : i < 0 ? 'Hết giờ' : 'Chưa đúng'}</b></p>${explain(q.src, i < 0 ? null : q.opts[i].x)}<button class="go" id="next">Tiếp tục</button>`;
     $('#next').onclick = next;
-    $('#next').scrollIntoView({ block: 'nearest' });
-    if (ok && !q.o.confirm) setTimeout(() => { const w = () => this.dead || fin ? 0 : this.hold ? setTimeout(w, 200) : next(); w(); }, 1600);
+    const box = $('#q'), up = $('#after').getBoundingClientRect(), r = box.getBoundingClientRect(); if (up.bottom > r.bottom) box.scrollTop += Math.min(up.bottom - r.bottom + 12, up.top - r.top - 6); // thấy lời giải từ dòng đầu
   }
   pt(e) { const r = this.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * this.W, y: (e.clientY - r.top) / r.height * this.H }; }
   on(t, ev, fn) { t.addEventListener(ev, fn); (this.offs ||= []).push(() => t.removeEventListener(ev, fn)); }
@@ -138,7 +142,7 @@ class Session {
     const old = store.get(id, 0), rec = score > old; if (rec) store.set(id, score);
     $('#result').innerHTML = `<div class="sheet"><h2 tabindex="-1">${esc(title)}</h2><p>${lines.map(esc).join('<br>')}</p>
       <div class="nums"><div><b>${k}/${n}</b>câu đúng</div><div><b>${n ? Math.round(k / n * 100) : 0}%</b>độ chính xác</div><div><b>${score.toLocaleString('vi-VN')}</b>${rec ? 'kỷ lục mới' : 'điểm'}</div></div>
-      ${miss.length ? `<h3>Ôn lại ${miss.length} câu sai</h3><ol>${miss.map(m => `<li><b>${esc(m.src.q)}</b><br><s>${esc(m.chose)}</s> → <strong>${esc(m.right)}</strong><br><small>${esc(m.src.e)}</small></li>`).join('')}</ol>` : n ? '<p>Không sai câu nào.</p>' : ''}
+      ${miss.length ? `<h3>Ôn lại ${miss.length} câu sai</h3><ol>${miss.map(m => `<li><b>${esc(m.src.q)}</b>${m.chose === 'Hết giờ' ? '<br><small>Hết giờ, chưa chọn đáp án.</small>' : ''}${explain(m.src, m.chose)}</li>`).join('')}</ol>` : n ? '<p>Không sai câu nào.</p>' : ''}
       <div class="row"><button class="go" id="again">Chơi lại</button><button class="alt" id="home2">Về phòng game</button></div></div>`;
     $('#result').hidden = false; $('#result').scrollTop = 0; $('#result h2').focus({ preventScroll: true }); $('#again').onclick = () => play(this.game, this.opt); $('#home2').onclick = home;
   }
